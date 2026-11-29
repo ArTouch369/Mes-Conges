@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes congés</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes congés">
+<meta name="application-name" content="Mes congés">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#2F6B5E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm work tool, a personal wall planner you trust with your days off.
+   IDEA: the printed year planner pinned above a desk, coloured stickers on each day.
+   PICTURE: the twelve-month planner itself, sticker colours, under a modest title.
+   COLOUR and TYPE: paper white / night ink; sticker colours green CP, blue RTT, violet freeze, orange holidays; Red Hat Display + Text.
+   LAYOUT: top bar (year, save state), key figures, tabs; planner grid 4/3/2/1 columns. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#0f1217);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#10131a,#e9ecf2);--mute:light-dark(#5c6472,#9aa3b2);
+--line:light-dark(#dfe3ea,#2a303b);--brand:light-dark(#1f4e78,#7fb2e5);--we:light-dark(#c9d1dc,#3b4454);--weink:light-dark(#4a5361,#c3cad6);
+--cp:light-dark(#bfe8c9,#1f5a33);--hcp:light-dark(#def3e3,#1a3f27);--rtt:light-dark(#b9d6f2,#1d4570);--hrtt:light-dark(#dcebf8,#1a3350);
+--frz:light-dark(#d8c3ea,#4a2f66);--hfrz:light-dark(#ece0f5,#33224a);--fer:light-dark(#f59e4c,#e8833a);--ferink:light-dark(#5a2a00,#2a1200);--warn:light-dark(#9c5700,#ffcf70);--bad:light-dark(#c00000,#ff7b7b);--ok:light-dark(#11703a,#7fe0a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(24px,3.2vw,34px);font-weight:800}h2{font-size:20px;font-weight:600;margin:4px 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,16px) 48px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.yr{display:flex;align-items:center;gap:8px}
+select,input,button{font:inherit;color:inherit}
+select,input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+.yr select{font-weight:700;font-size:20px;color:var(--brand);border:2px solid var(--brand)}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.day:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.primary{background:var(--brand);color:light-dark(#fff,#0f1217);border-color:var(--brand);font-weight:700}
+.status{font-size:13px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:800 clamp(22px,3vw,30px)/1.1 "Red Hat Display",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;white-space:nowrap;font-weight:500}
+.tabs button[aria-selected=true]{border-bottom-color:var(--brand);color:var(--brand);font-weight:700}
+.brushes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.brush{display:flex;align-items:center;gap:6px}
+.brush i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+.brushes .brush{font-size:13px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.months{grid-template-columns:minmax(0,1fr)}}
+.month{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.month h3{margin:0 0 6px;font:600 15px "Red Hat Display",sans-serif;display:flex;justify-content:space-between}
+.month h3 small{font:400 12px "Red Hat Text",sans-serif;color:var(--mute)}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{font-size:11px;color:var(--mute);text-align:center}
+.day{aspect-ratio:1;border:0;border-radius:7px;padding:0;min-height:0;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent;line-height:1.05}
+.day em{font-style:normal;font-size:9px;font-weight:700}
+.day.off{background:var(--we);color:var(--weink);cursor:default}.day.fer{background:var(--fer);color:var(--ferink);font-weight:700;cursor:default}
+.day.work{background:light-dark(#fff,#10141a);box-shadow:inset 0 0 0 1px var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
+.day.today{box-shadow:inset 0 0 0 2px var(--brand)}
+.c-CP{background:var(--cp)!important}.c-½CP{background:var(--hcp)!important}.c-RTT{background:var(--rtt)!important}.c-½RTT{background:var(--hrtt)!important}.c-Freeze{background:var(--frz)!important}.c-½Freeze{background:var(--hfrz)!important}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--brand);color:light-dark(#fff,#0f1217);font-weight:600;text-align:center;white-space:normal}
+td:first-child,th:first-child{text-align:left}
+td.l{text-align:left;white-space:normal}
+tr.june td{background:light-dark(#fff8dc,#2b2614)}
+.neg{color:var(--warn);font-weight:700}.bad{color:var(--bad);font-weight:700}.okc{color:var(--ok);font-weight:700}
+.scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:1px}
+.mini div{height:12px;border-radius:2px;background:light-dark(#fff,#1d222b)}
+.minirow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;align-items:center;font-size:11px;color:var(--mute)}
+a{color:var(--brand)}
+.sits{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.sit{text-align:left;padding:10px 14px;font-weight:600;min-height:52px}.sit[aria-pressed=true]{background:var(--brand);color:light-dark(#fff,#0f1217);border-color:var(--brand)}
+.guide h3{font:600 16px "Red Hat Display",sans-serif;margin:14px 0 6px}.guide ul{margin:0;padding-left:20px}.guide li{margin:4px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}.opt{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.opt b{display:block;font-size:15px}.opt p{margin:4px 0;font-size:13px}
+textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ev{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap}.confirm.on{display:flex}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-8.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.day{transition:background .15s}}
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
+#auth.on{display:flex}#auth .box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+#auth h2{margin:0 0 4px}#auth p{margin:0 0 14px;color:var(--mute);font-size:14px}
+#auth input{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 10px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+#auth .btns{display:flex;flex-direction:column;gap:8px}#auth button{min-height:44px}#auth .prim{background:#2F6B5E;color:#fff;border-color:#2F6B5E}
+#auth .msg{min-height:20px;font-size:14px;margin-top:10px;color:var(--mute)}#auth .lnk{background:none;border:none;color:var(--mute);text-decoration:underline;min-height:32px}
+</style>
+<script src="config.js"></script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="auth"><div class="box">
+  <h2>Mes congés</h2><p id="authInfo">Connecte-toi pour retrouver ton planning sur tous tes appareils.</p>
+  <form id="authForm" autocomplete="on">
+    <input id="email" type="email" placeholder="E-mail" autocomplete="username" required>
+    <input id="pwd" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password" minlength="6" required>
+    <div class="btns"><button class="prim" type="submit" id="login">Se connecter</button><button type="button" id="signup">Créer mon compte</button><button type="button" class="lnk" id="forgot">Mot de passe oublié</button></div>
+  </form><div class="msg" id="authMsg" role="status"></div>
+</div></div>
+<div class="wrap">
+  <div class="top">
+    <h1>Mes congés</h1>
+    <div class="yr"><label for="year">Année</label><select id="year"></select></div>
+    <span class="row" style="margin:0"><button id="exp">Exporter</button><label class="brush" style="cursor:pointer;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;align-items:center">Importer<input type="file" id="imp" accept=".json,application/json" hidden></label><span class="status" id="status">Chargement…</span><button id="logout" hidden>Déconnexion</button></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="planning" aria-selected="true">Planning</button>
+    <button role="tab" data-t="soldes">Suivi des soldes</button>
+    <button role="tab" data-t="demandes">Demandes</button>
+    <button role="tab" data-t="props">Propositions</button>
+    <button role="tab" data-t="imprevus">Imprévus</button>
+    <button role="tab" data-t="reglages">Paramètres</button>
+  </div>
+
+  <section id="v-planning">
+    <div class="brushes" id="brushes"></div>
+    <p class="note">Clique sur un jour pour changer son type : 1 clic CP, 2 clics ½ CP, 3 clics RTT, 4 clics ½ RTT, 5 clics Freeze, 6 clics ½ Freeze, 7 clics retour à vide (jour travaillé). Week-ends et jours fériés ne se posent pas.</p>
+    <div class="legend"><span><i style="background:light-dark(#fff,#10141a)"></i>Jour travaillé</span><span><i style="background:var(--we)"></i>Week-end</span><span><i style="background:var(--fer)"></i>F = jour férié</span></div>
+    <div class="months" id="months"></div>
+  </section>
+
+  <section id="v-soldes" hidden>
+    <h2 id="soldesTitle">Suivi des soldes</h2>
+    <p class="note" id="startNote"></p>
+    <div class="scroll"><table id="soldes"></table></div>
+    <p class="note">CP : +2,08 par mois ; en juin les CP cumulés repartent à 2,08, un solde négatif fin mai est déduit, un solde positif n'est pas reporté. « CP au plus bas » = solde pendant tes congés, avant le crédit de fin de mois. Le solde CP de fin d'année devient le départ de janvier de l'année suivante. Les freeze ne touchent pas tes soldes.</p>
+  </section>
+
+  <section id="v-demandes" hidden>
+    <h2 id="demTitle">Demandes</h2>
+    <p class="note">Règle RH : 15 jours avant pour 5 jours ouvrés maximum, 1 mois avant au-delà. Freeze : prévenir les RH dès que tu le sais. Pour chaque demande : accord écrit du client, mail à myrh@kodemade.com (ingénieur d'affaires en copie), saisie dans VSA, puis confirmation des RH par mail.</p>
+    <div class="scroll"><table class="stack" id="dem"></table></div>
+  </section>
+
+  <section id="v-props" hidden>
+    <h2 id="propTitle">Propositions</h2>
+    <div class="row">
+      <select id="style" aria-label="Proposition"></select>
+      <button class="primary" id="apply">Appliquer à mon planning</button>
+      <span class="confirm" id="confirm"><span id="confirmTxt"></span><button class="primary" id="yes">Oui, remplacer</button><button id="no">Annuler</button></span>
+      <button id="undoApply" hidden>Revenir à mon planning d'avant</button>
+    </div>
+    <p class="note" id="styleDesc"></p>
+    <div class="kpis" id="propKpis"></div>
+    <div class="scroll"><table class="stack" id="propTable"></table></div>
+    <p class="note">Liens : prix en direct pour tes dates de repos, départ de Paris, 1 adulte. Pour 3-4 jours, préfère une destination à moins de 3 h de vol.</p>
+    <div class="panel"><h2>Calendrier de la proposition</h2><div id="propCal"></div></div>
+  </section>
+
+  <section id="v-imprevus" hidden>
+    <h2>Un imprévu ? Choisis ta situation</h2>
+    <div class="sits" id="sits"></div>
+    <div class="panel guide" id="guide"></div>
+    <div class="panel"><h2>Journal des imprévus</h2>
+      <form class="row" id="evForm"><input type="date" id="evDate" aria-label="Date"><select id="evType" aria-label="Type"></select><input id="evNote" placeholder="Ce qui s'est passé, ce qui a été décidé…" style="flex:1 1 240px"><button class="primary">Ajouter</button></form>
+      <div id="evList"></div></div>
+  </section>
+
+  <section id="v-reglages" hidden>
+    <div class="panel"><h2>Paramètres</h2><div class="form" id="form"></div>
+      <p class="note" id="ovNote"></p><button id="ovReset" hidden>Revenir au calcul automatique</button></div>
+  </section>
+</div>
+
+<script>
+{
+const CODES=["CP","½CP","RTT","½RTT","Freeze","½Freeze"];
+const CYCLE=["","CP","½CP","RTT","½RTT","Freeze","½Freeze"];
+const VAL={"CP":[1,0,0],"½CP":[.5,0,0],"RTT":[0,1,0],"½RTT":[0,.5,0],"Freeze":[0,0,1],"½Freeze":[0,0,.5]};
+const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const YEARS=Array.from({length:Math.max(2050,new Date().getFullYear()+25)-2026+1},(_,i)=>2026+i);
+const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5};
+const BASE_END={"2026":1.56}; // solde CP fin 2026 : -2,6 fin octobre 2026 + 2 x 2,08
+let S={entries:{},settings:{...DEF},overrides:{...BASE_END},events:[]};
+let year=Math.min(YEARS[YEARS.length-1],Math.max(2026,new Date().getFullYear()));
+let brush="CP",dirty=false,rev=0,undo=[],dbRef=null,saving=false,pendingSave=false,lastApply=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const D=(y,m,d)=>new Date(y,m-1,d);
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear();
+const fmtS=d=>d.getDate()+" "+["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."][d.getMonth()];
+const num=(v,k=2)=>(Math.round(v*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:k,maximumFractionDigits:2});
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return D(y,mo,da)}
+const ferCache={};
+function feries(y){if(ferCache[y])return ferCache[y];const E=easter(y),m=new Map([[key(D(y,1,1)),"Jour de l'an"],[key(add(E,1)),"Lundi de Pâques"],[key(D(y,5,1)),"1er mai"],[key(D(y,5,8)),"8 mai"],[key(add(E,39)),"Ascension"],[key(add(E,50)),"Lundi de Pentecôte"],[key(D(y,7,14)),"14 juillet"],[key(D(y,8,15)),"15 août"],[key(D(y,11,1)),"Toussaint"],[key(D(y,11,11)),"11 novembre"],[key(D(y,12,25)),"Noël"]]);return ferCache[y]=m}
+const isOff=d=>d.getDay()===0||d.getDay()===6||feries(d.getFullYear()).has(key(d));
+function daysOf(y){const r=[];for(let d=D(y,1,1);d.getFullYear()===y;d=add(d,1))r.push(d);return r}
+function wdays(a,b){const r=[];for(let d=a;d<=b;d=add(d,1))if(!isOff(d))r.push(d);return r}
+
+// ---------- calcul des soldes ----------
+function sim(y,codeOf){const st=S.settings,start=startCP(y);let cpC=start,cpR=start,rtt=Number(S.settings.rttStart||0),rttC=rtt,rows=[];
+  for(let m=1;m<=12;m++){let ouv=0,cp=0,rt=0,fz=0;
+    for(let d=D(y,m,1);d.getMonth()===m-1;d=add(d,1)){if(isOff(d))continue;ouv++;const c=codeOf(key(d));if(c&&VAL[c]){cp+=VAL[c][0];rt+=VAL[c][1];fz+=VAL[c][2]}}
+    const june=m===Number(st.renouv);const base=june?Math.min(0,cpR):cpR;
+    cpC=june?st.cpMois:cpC+st.cpMois;const low=base-cp;cpR=base+st.cpMois-cp;rtt=rtt+st.rttMois-rt;rttC+=st.rttMois;
+    rows.push({m,ouv,cp,rt,fz,cpC,cpR,low,rtt,rttC,client:ouv-cp-rt-fz})}
+  const tot=k=>rows.reduce((s,r)=>s+r[k],0);
+  return{rows,start,ouv:tot("ouv"),cp:tot("cp"),rt:tot("rt"),fz:tot("fz"),client:tot("client"),endCP:rows[11].cpR,endRTT:rows[11].rtt,low:Math.min(...rows.map(r=>r.low))}}
+const simCache={};
+function endOverride(y){const v=S.overrides[y];return v!==undefined&&v!==""&&!isNaN(v)?Number(v):null}
+function startCP(y){const ov=endOverride(y-1);if(ov!==null)return ov;if(y-1>=YEARS[0])return simYear(y-1).endCP;return 0}
+function simYear(y){if(simCache[y])return simCache[y];return simCache[y]=sim(y,k=>S.entries[k])}
+const resetSim=()=>{for(const k in simCache)delete simCache[k]};
+
+// ---------- absences / demandes ----------
+function blocks(y,codeOf){const out=[];let cur=null;
+  for(const d of daysOf(y)){const c=codeOf(key(d));
+    if(!isOff(d)&&c&&VAL[c]){if(!cur)cur={a:d,b:d,cp:0,rt:0,fz:0};cur.b=d;cur.cp+=VAL[c][0];cur.rt+=VAL[c][1];cur.fz+=VAL[c][2]}
+    else if(!isOff(d)&&cur){out.push(cur);cur=null}}
+  if(cur)out.push(cur);
+  for(const b of out){b.n=b.cp+b.rt+b.fz;let s=b.a;while(isOff(add(s,-1)))s=add(s,-1);let e=b.b;while(isOff(add(e,1)))e=add(e,1);b.rs=s;b.re=e;b.rest=Math.round((e-s)/864e5)+1;
+    if(b.cp+b.rt===0){b.delai="Dès que connu";b.lim=null}else if(b.n<=5){b.delai="15 jours avant";b.lim=add(b.a,-15)}else{b.delai="1 mois avant";b.lim=new Date(b.a.getFullYear(),b.a.getMonth()-1,b.a.getDate())}}
+  return out}
+
+// ---------- propositions ----------
+const STYLES=[["Longs congés autour des ponts","Le plus de jours de repos d'affilée, en collant tes congés aux jours fériés."],["Grand été + fêtes de fin d'année","Trois semaines en été, et les fêtes jusqu'au Nouvel An."],["Une coupure par saison","Des pauses régulières : hiver, printemps, juillet, fin août, Toussaint, Noël."],["Quatre semaines d'été","Un mois complet en été, plus les ponts de mai et la fin d'année."],["Ponts et longs week-ends","Beaucoup de week-ends de 3 ou 4 jours, plus quelques semaines."]];
+const P2027=[[["2027-03-01","2027-03-12"],["2027-05-07","2027-05-21"],["2027-08-09","2027-08-20"],["2027-10-25","2027-11-12"],["2027-12-24","2027-12-24"]],
+[["2027-03-01","2027-03-12"],["2027-05-07","2027-05-07"],["2027-05-18","2027-05-21"],["2027-07-26","2027-08-13"],["2027-11-02","2027-11-12"],["2027-12-24","2027-12-31"]],
+[["2027-03-01","2027-03-12"],["2027-05-18","2027-05-21"],["2027-07-12","2027-07-16"],["2027-08-16","2027-08-27"],["2027-10-25","2027-10-29"],["2027-11-12","2027-11-12"],["2027-12-20","2027-12-31"]],
+[["2027-03-01","2027-03-12"],["2027-05-07","2027-05-07"],["2027-05-18","2027-05-19"],["2027-07-19","2027-08-13"],["2027-11-12","2027-11-12"],["2027-12-20","2027-12-31"]],
+[["2027-01-29","2027-01-29"],["2027-02-19","2027-02-19"],["2027-03-01","2027-03-12"],["2027-04-30","2027-04-30"],["2027-05-07","2027-05-07"],["2027-05-18","2027-05-21"],["2027-06-04","2027-06-04"],["2027-06-25","2027-06-25"],["2027-07-12","2027-07-16"],["2027-08-16","2027-08-20"],["2027-09-10","2027-09-10"],["2027-09-24","2027-09-24"],["2027-10-08","2027-10-08"],["2027-10-25","2027-10-29"],["2027-11-12","2027-11-12"],["2027-12-24","2027-12-24"],["2027-12-27","2027-12-31"]]];
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return D(a,b,c)};
+const nth=(y,m,wd,n)=>{let d=D(y,m,1);d=add(d,(wd-d.getDay()+7)%7);return add(d,7*(n-1))};
+const lastWd=(y,m,wd)=>{let d=D(y,m+1,0);return add(d,-((d.getDay()-wd+7)%7))};
+const monday=d=>add(d,-((d.getDay()+6)%7));
+const wk=(mon,n=1)=>[mon,add(mon,7*n-3)];
+function need(y){return daysOf(y).filter(d=>!isOff(d)).length-Number(S.settings.cible)}
+function genDays(y,s){const N=need(y);let blocksL;
+  if(y===2027)blocksL=P2027[s].map(([a,b])=>[pd(a),pd(b)]);
+  else{const E=easter(y),A=add(E,39),P=add(E,50),n1=D(y,11,1),n11=D(y,11,11);
+    const tous=n1.getDay()%6===0?add(monday(n1),7):monday(n1);const x25=D(y,12,25);const xm=x25.getDay()%6===0?monday(D(y,12,24)):monday(x25);
+    const B={ap:[add(A,1),add(P,4)],ab:[add(A,1),add(A,1)],pw:[add(P,1),add(P,4)],ew:[add(E,2),add(E,5)],j14:wk(monday(D(y,7,14))),a2:wk(nth(y,8,1,2),2),a1:wk(nth(y,8,1,3)),s3:wk(lastWd(y,7,1),3),s4:wk(nth(y,7,1,3),4),t11:[add(tous,-7),add(monday(n11),4)],tw:wk(tous),x:[xm,D(y,12,31)],x2:[add(xm,-7),D(y,12,31)],fw:wk(nth(y,2,1,2))};
+    const br=[...feries(y).keys()].map(pd).sort((a,b)=>a-b).flatMap(h=>h.getDay()===4?[[add(h,1),add(h,1)]]:h.getDay()===2?[[add(h,-1),add(h,-1)]]:[]);
+    const order=[["ap","a2","t11","fw","x"],["s3","x2","ab","pw","tw","fw"],["fw","ew","pw","j14","a2","tw","x"],["s4","x2","ab","pw","tw","fw"],null][s];
+    blocksL=order?order.map(k=>B[k]):[...br,...["pw","j14","a1","tw","x"].map(k=>B[k])]}
+  const days=[];const has=d=>days.some(x=>+x===+d);
+  for(const[a,b]of blocksL)for(const d of wdays(a,b))if(d.getFullYear()===y&&!has(d)&&days.length<N)days.push(d);
+  if(days.length<N){const fr=[1,3,4,6,9,10,2,5,7,8,11,12].map(m=>lastWd(y,m,5)).concat([1,3,4,6,9,10,2,5,7,8,11].map(m=>nth(y,m,5,2)));for(const d of fr){if(days.length>=N)break;if(!isOff(d)&&!has(d))days.push(d)}}
+  return days.sort((a,b)=>a-b)}
+function allocate(y,days){const st=S.settings,code={};let cp=startCP(y),rtt=0,tol=-2.6;
+  for(let m=1;m<=12;m++){cp=m===Number(st.renouv)?Math.min(0,cp)+st.cpMois:cp+st.cpMois;rtt+=st.rttMois;const md=days.filter(d=>d.getMonth()===m-1);
+    for(const d of md){const k=key(d);if(cp-1>=tol){code[k]="CP";cp--}else if(rtt>=1){code[k]="RTT";rtt--}else code[k]="Freeze"}
+    if(m===12)for(const d of md.slice().reverse()){if(rtt<1)break;const k=key(d);if(code[k]!=="RTT"){if(code[k]==="CP")cp++;code[k]="RTT";rtt--}}}
+  return code}
+const propCache={};
+function proposal(y,s){const k=y+"-"+s+"-"+startCP(y)+"-"+S.settings.cible;if(!propCache[k])propCache[k]=allocate(y,genDays(y,s));return propCache[k]}
+
+// ---------- destinations ----------
+const DEST=[["Canaries (Tenerife)","Doux et ensoleillé (20-22 °C), à 4 h de vol","tfs","Tenerife"],["Canaries (Grande Canarie)","Soleil d'hiver, eau autour de 19 °C","lpa","Las%20Palmas"],["Maroc (Marrakech)","22-25 °C, avant les grosses chaleurs","rak","Marrakech"],["Andalousie (Séville)","Printemps idéal, orangers en fleurs","svq","Seville"],["Portugal (Lisbonne)","Doux et lumineux, avant la foule","lis","Lisbonne"],["Grèce (Crète)","Mer déjà chaude, moins de monde qu'en août","her","Heraklion"],["Croatie (Split)","Plein été, îles et criques","spu","Split"],["Écosse (Édimbourg)","Fraîcheur quand le sud étouffe","edi","Edinburgh"],["Sicile (Palerme)","Mer encore chaude, prix plus bas","pmo","Palermo"],["Malte","25 °C, baignade encore possible","mla","Malta"],["Dubaï","28 °C, début de la haute saison","dxb","Dubai"],["Canaries (Tenerife)","Soleil pour les fêtes, 21 °C","tfs","Tenerife"]];
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const sky=d=>String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate());
+function links(b){const t=DEST[b.a.getMonth()];return`<a href="https://www.skyscanner.fr/transport/vols/pari/${t[2]}/${sky(b.rs)}/${sky(b.re)}/" target="_blank" rel="noopener">Vols</a> · <a href="https://www.booking.com/searchresults.fr.html?ss=${t[3]}&checkin=${iso(b.rs)}&checkout=${iso(b.re)}&group_adults=1" target="_blank" rel="noopener">Hôtels</a> · <a href="https://www.airbnb.fr/s/${t[3]}/homes?checkin=${iso(b.rs)}&checkout=${iso(b.re)}&adults=1" target="_blank" rel="noopener">Airbnb</a>`}
+
+// ---------- rendu ----------
+let tab="planning";
+function kpiHTML(r,y){const rest=r.client-Number(S.settings.cible);
+  return[[`${num(r.client,0)} / ${S.settings.cible}`,`Jours chez le client en ${y}`,""],[num(Math.max(0,rest),1),"Jours qu'il reste à poser",rest>0?"neg":"okc"],...(()=>{const rn=Number(S.settings.renouv),i=Math.min(11,Math.max(1,rn-1))-1,v=r.rows[i].cpR,m1=MOIS[i].toLowerCase(),m2=MOIS[Math.min(11,rn-1)].toLowerCase();
+    return[[num(v),`CP restants fin ${m1} (janvier → ${m1})`,v<0?"neg":""],[num(r.endCP),`CP restants fin décembre (${m2} → décembre)`,r.endCP<0?"neg":""]]})(),[num(r.endRTT),"RTT restants fin décembre (janvier → décembre)",r.endRTT<0?"bad":""],[num(r.low),"CP au plus bas",r.low<-S.settings.tol?"bad":r.low<0?"neg":""]]
+  .map(([v,l,c])=>`<div class="kpi"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}
+function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r,year);
+  ({planning:renderPlanning,soldes:renderSoldes,demandes:renderDem,props:renderProps,imprevus:renderImp,reglages:renderForm})[tab]()}
+function renderPlanning(){const today=key(new Date()),fer=feries(year);
+  $("brushes").innerHTML=[["1","CP","var(--cp)"],["2","½ CP","var(--hcp)"],["3","RTT","var(--rtt)"],["4","½ RTT","var(--hrtt)"],["5","Freeze","var(--frz)"],["6","½ Freeze","var(--hfrz)"]].map(([n,l,col])=>`<span class="brush"><i style="background:${col}"></i>${n} clic${n>1?"s":""} : ${l}</span>`).join("")+`<button id="undo" ${undo.length?"":"disabled"}>Annuler</button>`;
+  let h="";for(let m=1;m<=12;m++){const first=D(year,m,1),lead=(first.getDay()+6)%7;const rr=simYear(year).rows[m-1];
+    h+=`<div class="month"><h3>${MOIS[m-1]}<small>${num(rr.cp+rr.rt+rr.fz,1).replace(",0","")} j posé(s)</small></h3><div class="grid7">`+["L","M","M","J","V","S","D"].map(x=>`<div class="dow">${x}</div>`).join("")+"<div></div>".repeat(lead);
+    for(let d=first;d.getMonth()===m-1;d=add(d,1)){const k=key(d),c=S.entries[k],f=fer.get(k),off=isOff(d);
+      const cls=f?"fer":off?"off":"work"+(c?" c-"+c:"");
+      h+=`<button class="day ${cls}${k===today?" today":""}" data-k="${k}" ${off?'tabindex="-1" aria-disabled="true"':""} title="${esc(f||(c?c:"Jour travaillé"))}">${d.getDate()}${!off&&c?`<em>${esc(c==="Freeze"?"Frz":c==="½Freeze"?"½Frz":c)}</em>`:f?"<em>F</em>":""}</button>`}
+    h+="</div></div>"}$("months").innerHTML=h}
+function soldesRows(r){return`<thead><tr><th>Mois</th><th>Jours ouvrés</th><th>CP cumulés</th><th>CP pris</th><th>CP restants</th><th>CP au plus bas</th><th>RTT cumulés</th><th>RTT pris</th><th>RTT restants</th><th>Freeze</th><th>Chez le client</th><th>Alerte</th></tr></thead><tbody>`+
+  r.rows.map((x,i)=>{const tol=S.settings.tol,al=[];if(x.cpR<-tol)al.push(`CP sous -${tol}`);if(x.rtt<0)al.push("RTT pris avant d'être cumulés");if(x.fz>0&&(x.cpR>=1||x.rtt>=1))al.push("Freeze alors qu'il reste des CP/RTT");
+    return`<tr class="${x.m===Number(S.settings.renouv)?"june":""}"><td>${MOIS[i]}</td><td>${x.ouv}</td><td>${num(x.cpC)}</td><td>${num(x.cp,1)}</td><td class="${x.cpR<-tol?"bad":x.cpR<0?"neg":""}">${num(x.cpR)}</td><td class="${x.low<0?"neg":""}">${num(x.low)}</td><td>${num(x.rttC)}</td><td>${num(x.rt,1)}</td><td class="${x.rtt<0?"bad":""}">${num(x.rtt)}</td><td>${num(x.fz,1)}</td><td>${num(x.client,1)}</td><td class="l bad">${esc(al.join(" · "))}</td></tr>`}).join("")+
+  `<tr><td><b>Total</b></td><td><b>${r.ouv}</b></td><td></td><td><b>${num(r.cp,1)}</b></td><td><b>${num(r.endCP)}</b></td><td>${num(r.low)}</td><td></td><td><b>${num(r.rt,1)}</b></td><td><b>${num(r.endRTT)}</b></td><td><b>${num(r.fz,1)}</b></td><td><b>${num(r.client,1)}</b></td><td></td></tr></tbody>`}
+function renderSoldes(){const r=simYear(year);$("soldesTitle").textContent="Suivi des soldes "+year;
+  const ov=endOverride(year-1);$("startNote").textContent=`Solde CP au 1er janvier ${year} = solde CP fin ${year-1} : ${num(r.start)} — `+(ov!==null?`valeur saisie dans Paramètres (fin ${year-1}).`:year-1>=YEARS[0]?`repris du suivi des soldes ${year-1}.`:"à renseigner dans Paramètres.");
+  $("soldes").innerHTML=soldesRows(r)}
+function demRows(bs,today){if(!bs.length)return`<tbody><tr><td class="l">Aucune absence posée cette année.</td></tr></tbody>`;
+  return`<thead><tr><th>N°</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th></tr></thead><tbody>`+bs.map((b,i)=>{
+    const st=b.lim?(today>b.lim?["Délai dépassé : envoyer au plus vite","bad"]:["À envoyer avant le "+fmt(b.lim),""]):["Freeze : prévenir les RH","neg"];
+    return`<tr><td>${i+1}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt?" · contient du freeze":""}</td></tr>`}).join("")+"</tbody>"}
+function renderDem(){$("demTitle").textContent="Demandes "+year;$("dem").innerHTML=demRows(blocks(year,k=>S.entries[k]),new Date())}
+let style=0;
+function renderProps(){$("propTitle").textContent="Propositions "+year;
+  $("style").innerHTML=STYLES.map((s,i)=>`<option value="${i}" ${i===style?"selected":""}>${i+1} – ${s[0]}</option>`).join("");
+  $("styleDesc").textContent=STYLES[style][1]+(year===2027?" Tes congés de mars (vol réservé) sont gardés.":"")+` ${need(year)} jours à poser pour ${S.settings.cible} jours chez le client.`;
+  const code=proposal(year,style),r=sim(year,k=>code[k]),bs=blocks(year,k=>code[k]);
+  $("propKpis").innerHTML=kpiHTML(r,year);
+  $("propTable").innerHTML=`<thead><tr><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Repos</th><th>Destination conseillée</th><th>Pourquoi</th><th>Prix en direct</th></tr></thead><tbody>`+bs.map(b=>{const t=DEST[b.a.getMonth()];
+    return`<tr><td>${fmtS(b.a)}</td><td>${fmtS(b.b)}</td><td>${b.cp||""}</td><td>${b.rt||""}</td><td>${b.fz||""}</td><td class="${b.rest>=14?"okc":""}">${b.rest} j (${fmtS(b.rs)} – ${fmtS(b.re)})</td><td class="l"><b>${esc(t[0])}</b></td><td class="l">${esc(t[1])}</td><td class="l">${links(b)}</td></tr>`}).join("")+"</tbody>";
+  let h="";for(let m=1;m<=12;m++){h+=`<div class="minirow"><span>${MOIS[m-1].slice(0,4)}</span><div class="mini">`;for(let d=1;d<=31;d++){const dt=D(year,m,d);if(dt.getMonth()!==m-1){h+='<div style="opacity:0"></div>';continue}const k=key(dt),c=code[k];
+    h+=`<div title="${d} ${MOIS[m-1]}${c?" : "+c:""}" style="background:${feries(year).has(k)?"var(--fer)":isOff(dt)?"var(--we)":c==="CP"?"var(--cp)":c==="½CP"?"var(--hcp)":c==="RTT"?"var(--rtt)":c==="½RTT"?"var(--hrtt)":c==="Freeze"?"var(--frz)":c==="½Freeze"?"var(--hfrz)":""}"></div>`}h+="</div></div>"}
+  $("propCal").innerHTML=h+'<p class="note">Vert = CP, bleu = RTT, violet = freeze, orange = férié, gris = week-end.</p>';
+  $("undoApply").hidden=!(lastApply&&lastApply.y===year)}
+const FIELDS=[["cpMois","CP acquis par mois",0.01],["rttMois","RTT acquis par mois",0.01],["cible","Jours chez le client par an",1],["renouv","Mois de renouvellement des CP (6 = juin)",1],["tol","Découvert CP toléré avant alerte (jours)",0.5]];
+function renderForm(){const p=year-1,ov=endOverride(p),tracked=p>=YEARS[0]&&!(p===2026&&ov!==null&&S.overrides[p]===BASE_END[p]&&false);
+  $("form").innerHTML=`<label>Solde CP fin ${p}<input type="number" step="0.01" data-o="${p}" value="${esc(num(startCP(year)).replace(",","."))}"></label>`+FIELDS.map(([k,l,s])=>`<label>${l}<input type="number" step="${s}" data-s="${k}" value="${esc(S.settings[k])}"></label>`).join("");
+  const auto=p>=YEARS[0]?autoEnd(p):null;
+  $("ovNote").textContent=ov!==null?`Valeur saisie à la main (ta fiche de paie).`+(auto!==null&&p!==2026?` Le suivi des soldes ${p} donne ${num(auto)}.`:p===2026?" 2026 n'est pas suivi dans l'appli : valeur de départ = -2,6 fin octobre 2026 + 2 × 2,08.":""):`Repris automatiquement du suivi des soldes ${p} (CP restants au 31/12/${p}). Modifie-le seulement pour corriger avec ta fiche de paie.`;
+  $("ovReset").hidden=ov===null||p===2026}
+function autoEnd(p){const s=S.overrides[p];delete S.overrides[p];resetSim();const v=simYear(p).endCP;if(s!==undefined)S.overrides[p]=s;resetSim();return v}
+
+// ---------- imprévus ----------
+const RH="myrh@kodemade.com";
+const SITS=[
+{id:"vol",t:"Vol annulé ou retardé",tool:"extend",
+ now:["Garde toutes les preuves : message d'annulation, nouvel horaire, cartes d'embarquement, factures (repas, hôtel).","Demande tout de suite un réacheminement (ou le remboursement du billet) au comptoir ou dans l'appli de la compagnie.","Préviens par écrit, le jour même : ton manager client, ton ingénieur d'affaires et "+RH+", avec ta nouvelle date de retour."],
+ rights:["Règlement européen 261/2004 : la compagnie doit t'assister (repas, hôtel si besoin) et proposer réacheminement ou remboursement.","Indemnité forfaitaire, sauf circonstances extraordinaires (météo, grève…) : 250 € jusqu'à 1 500 km, 400 € de 1 500 à 3 500 km (ou vol dans l'UE de plus de 1 500 km), 600 € au-delà. À réclamer par écrit à la compagnie.","Côté travail, les jours en plus ne sont pas excusés d'office : il faut les poser (RTT, CP ou sans solde) avec l'accord des RH, même hors délai."],
+ why:"mon vol de retour a été annulé / fortement retardé"},
+{id:"train",t:"Train annulé, grève, trajet impossible",tool:"extend",
+ now:["Garde les preuves (annulation, nouvel horaire).","Demande remboursement ou échange au transporteur.","Si c'est le trajet domicile-travail : propose du télétravail à ton manager client et à ton ingénieur d'affaires.","Préviens par écrit avant ton heure d'arrivée habituelle."],
+ rights:["Les voyageurs ferroviaires ont aussi droit à remboursement ou compensation selon les règles européennes et celles du transporteur.","Une grève des transports n'est pas en soi une absence justifiée : sans télétravail accepté, il faut poser une demi-journée ou une journée."],
+ why:"mon train a été annulé (grève / incident)"},
+{id:"rdv",t:"Rendez-vous administratif ou médical",tool:"rdv",
+ now:["Essaie un créneau tôt le matin, à midi ou en fin de journée.","Demande l'accord du client puis des RH dès que tu as la date, même si c'est moins de 15 jours avant : explique que c'est une contrainte (préfecture, banque, médecin…).","Pose une demi-journée : ½ RTT si tu en as, sinon ½ CP."],
+ rights:["Un rendez-vous administratif ordinaire n'ouvre pas droit à une absence payée : il se pose en RTT ou CP.","Certains rendez-vous sont des absences autorisées (par exemple examens médicaux liés à une grossesse) : vérifie avec les RH."],
+ why:"j'ai un rendez-vous administratif que je ne peux pas déplacer"},
+{id:"sickcp",t:"Malade pendant mes congés",tool:"sick",
+ now:["Consulte un médecin et demande un arrêt de travail, même si tu es en congé.","Envoie l'arrêt à l'Assurance maladie et à "+RH+" sous 48 h ; garde une copie.","Indique aux RH que tu demandes le report des jours de congé couverts par l'arrêt."],
+ rights:["La Cour de cassation (10 septembre 2025) a reconnu que le salarié malade pendant ses congés payés peut en bénéficier plus tard, s'il a un arrêt de travail.","Depuis la loi du 22 avril 2024, un arrêt maladie fait acquérir des CP, et les CP qu'on n'a pas pu prendre à cause de la maladie peuvent être reportés jusqu'à 15 mois."],
+ why:"j'ai été malade pendant mes congés (arrêt de travail joint)"},
+{id:"sick",t:"Malade un jour de travail",tool:null,
+ now:["Préviens le jour même, avant ton heure d'arrivée : manager client, ingénieur d'affaires, "+RH+".","Consulte un médecin pour obtenir un arrêt de travail et envoie-le sous 48 h.","Ne pose pas de CP ni de RTT : un arrêt maladie n'est pas un congé, et il ne touche pas tes soldes."],
+ rights:["Un arrêt maladie fait acquérir des CP comme du travail (loi du 22 avril 2024).","Les jours d'arrêt ne sont pas des jours chez le client : si un arrêt est long, garde un œil sur ton objectif de 210 jours."],
+ why:"je suis malade (arrêt de travail joint)"},
+{id:"enfant",t:"Enfant malade",tool:"extend",
+ now:["Préviens dès que possible : manager client, ingénieur d'affaires, RH.","Fais faire un certificat médical pour l'enfant.","Choisis : congé enfant malade (non payé en principe) ou RTT / CP (payés)."],
+ rights:["Congé enfant malade (Code du travail L1225-61) : 3 jours par an, 5 si l'enfant a moins d'1 an ou si tu as au moins 3 enfants de moins de 16 ans, sur certificat médical. L'employeur ne peut pas le refuser.","Il est en principe non rémunéré, sauf convention collective ou accord plus favorable : demande aux RH."],
+ why:"mon enfant est malade"},
+{id:"famille",t:"Événement familial (mariage, naissance, décès)",tool:null,
+ now:["Préviens dès que possible et envoie le justificatif (acte de mariage, de naissance, de décès).","Demande aux RH le nombre exact de jours : la loi fixe des minimums, ta convention peut prévoir plus.","Ne pose pas de CP : ces jours sont un congé à part."],
+ rights:["Congés pour événements familiaux : payés, sans réduction de salaire, et sans toucher à tes CP ; minimum 4 jours pour ton mariage ou ton PACS.","Les durées pour une naissance, un décès ou le mariage d'un proche ont été modifiées par des lois de 2023 et de juin 2026 : vérifie la durée exacte sur code.travail.gouv.fr ou auprès des RH."],
+ why:"un événement familial (justificatif joint)"},
+{id:"refus",t:"Congé refusé, déplacé ou freeze imposé",tool:null,
+ now:["Demande le motif par écrit.","Propose tout de suite d'autres dates (onglet Propositions) ou un mélange CP / RTT.","Si tu as déjà payé des billets, signale-le par écrit et demande ce que l'entreprise peut prendre en charge."],
+ rights:["Des congés validés ne peuvent pas être déplacés moins d'un mois avant le départ, sauf circonstances exceptionnelles.","Si un refus t'empêche de prendre tes CP avant le 31 mai, ils peuvent être reportés : garde les refus par écrit.","L'employeur ne peut pas t'imposer des CP que tu n'as pas encore acquis sans ton accord."],
+ why:"mes congés ont été refusés / déplacés"}];
+let sitId="vol",tool={from:"",n:1,half:"jour",to:""};
+function nextWork(d,n){const out=[];let x=d;while(out.length<n){if(!isOff(x))out.push(x);x=add(x,1)}return out}
+function impact(extra){const y=year,code=k=>extra[k]||S.entries[k];const r=sim(y,code);const rn=Number(S.settings.renouv),i=Math.min(11,Math.max(1,rn-1))-1;return{low:r.low,may:r.rows[i].cpR,end:r.endCP,rtt:r.endRTT,minRtt:Math.min(...r.rows.map(x=>x.rtt)),r}}
+function optCard(label,extra,key){const m=impact(extra),tol=S.settings.tol,w=[];if(m.low<-tol)w.push("CP sous -"+tol);if(m.minRtt<0)w.push("RTT pris avant d'être cumulés");
+  return`<div class="opt"><b>${esc(label)}</b><p>CP au plus bas : <span class="${m.low<-tol?"bad":m.low<0?"neg":""}">${num(m.low)}</span></p><p>CP restants fin de période : ${num(m.may)} · fin d'année : ${num(m.end)}</p><p>RTT restants fin d'année : <span class="${m.rtt<0?"bad":""}">${num(m.rtt)}</span></p>${w.length?`<p class="bad">${esc(w.join(" · "))}</p>`:""}<button class="primary" data-apply="${key}">Poser ainsi</button></div>`}
+let pendingOpts={};
+function buildOpts(days,half){pendingOpts={};const ks=days.map(key),v=half?"½":"";
+  const mk=(c)=>Object.fromEntries(ks.map(k=>[k,c]));
+  pendingOpts.rtt=mk(v+"RTT");pendingOpts.cp=mk(v+"CP");
+  if(!half&&ks.length>1){const m={};let avail=Math.max(0,Math.floor(impact({}).r.rows[days[0].getMonth()].rtt+0));ks.forEach(k=>{m[k]=avail-->0?"RTT":"CP"});pendingOpts.mix=m}
+  return optCard(half?"½ RTT":"RTT",pendingOpts.rtt,"rtt")+optCard(half?"½ CP":"CP",pendingOpts.cp,"cp")+(pendingOpts.mix?optCard("RTT d'abord, puis CP",pendingOpts.mix,"mix"):"")}
+function msgText(sit,dates,back){const l=dates.length?dates.map(fmt).join(", "):"[dates]";
+  return`Bonjour,\n\nJe vous informe que ${sit.why}. Je ne pourrai pas être présente le ${l}${back?" et je reprendrai le "+fmt(back):""}.\n\nSous réserve de votre accord, je propose de poser ${dates.length>1?"ces jours":"ce jour"} en [RTT / CP]. Je saisis la demande dans VSA en parallèle.\n\nMerci de me confirmer par retour de mail.\n\nCordialement,\n[Ton prénom]\n\nÀ : ${RH} — Copie : ton ingénieur d'affaires et ton manager client`}
+function renderImp(){
+  $("sits").innerHTML=SITS.map(x=>`<button class="sit" data-sit="${x.id}" aria-pressed="${x.id===sitId}">${esc(x.t)}</button>`).join("");
+  $("evType").innerHTML=SITS.map(x=>`<option>${esc(x.t)}</option>`).join("");if(!$("evDate").value)$("evDate").value=iso(new Date());
+  const x=SITS.find(z=>z.id===sitId);let toolH="",dates=[],back=null;
+  if(x.tool==="extend"||x.tool==="rdv"){
+    const from=tool.from?pd(tool.from):nextWork(new Date(),1)[0];const half=x.tool==="rdv"&&tool.half!=="jour";
+    dates=x.tool==="rdv"?nextWork(from,1):nextWork(from,Math.max(1,Math.min(15,tool.n|0)));back=nextWork(add(dates[dates.length-1],1),1)[0];
+    const busy=dates.filter(d=>S.entries[key(d)]);
+    toolH=`<h3>Réorganiser mes congés</h3><div class="row">`+(x.tool==="rdv"?`<label>Date du rendez-vous <input type="date" data-tool="from" value="${iso(from)}"></label><label>Durée <select data-tool="half"><option value="matin" ${tool.half==="matin"?"selected":""}>Matin (½ journée)</option><option value="aprem" ${tool.half==="aprem"?"selected":""}>Après-midi (½ journée)</option><option value="jour" ${tool.half==="jour"?"selected":""}>Journée entière</option></select></label>`
+      :`<label>Premier jour d'absence en plus <input type="date" data-tool="from" value="${iso(from)}"></label><label>Nombre de jours ouvrés <input type="number" min="1" max="15" data-tool="n" value="${tool.n}"></label>`)+`</div>
+      <p class="note">Jours concernés : ${dates.map(fmtS).join(", ")}${back?" · reprise le "+fmt(back):""}. Délai RH : demande hors délai, préviens <b>immédiatement</b> par écrit en expliquant l'imprévu.</p>
+      ${busy.length?`<p class="neg">Déjà posé : ${busy.map(fmtS).join(", ")} — ces jours seront remplacés.</p>`:""}
+      <div class="opts">${buildOpts(dates,half)}</div><p class="note">Autre possibilité : un congé sans solde (accord des RH, non payé, ne touche pas tes soldes) ou du télétravail si le client l'accepte.</p>`}
+  else if(x.tool==="sick"){const f=tool.from?pd(tool.from):new Date(),t=tool.to?pd(tool.to):f;const ks=[];for(let d=f;d<=t;d=add(d,1)){const k=key(d);if(S.entries[k])ks.push(k)}
+    toolH=`<h3>Récupérer les jours de congé couverts par l'arrêt</h3><div class="row"><label>Arrêt du <input type="date" data-tool="from" value="${iso(f)}"></label><label>au <input type="date" data-tool="to" value="${iso(t)}"></label></div>
+      <p class="note">${ks.length?`Jours posés pendant l'arrêt : ${ks.map(k=>fmtS(pd(k))+" ("+S.entries[k]+")").join(", ")}.`:"Aucun jour posé sur cette période."}</p>
+      ${ks.length?`<button class="primary" id="sickFree">Retirer ces jours de mon planning (à reposer plus tard)</button>`:""}<p class="note">Fais-le seulement quand les RH ont accepté le report. Tes soldes se recalculent : les jours retirés redeviennent disponibles.</p>`;dates=ks.map(pd)}
+  $("guide").innerHTML=`<h2>${esc(x.t)}</h2><h3>Tout de suite</h3><ul>${x.now.map(a=>`<li>${esc(a)}</li>`).join("")}</ul><h3>Tes droits</h3><ul>${x.rights.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>${toolH}
+   <h3>Message à envoyer</h3><textarea id="msg">${esc(msgText(x,dates,back))}</textarea><div class="row" style="margin-top:8px"><button id="copyMsg">Copier le message</button><button id="logEv">Noter dans le journal</button></div>
+   <p class="note">Infos générales, à vérifier avec les RH et ta convention collective (Syntec). Sources : code.travail.gouv.fr, service-public.gouv.fr, economie.gouv.fr (droits des passagers).</p>`;
+  const ev=(S.events||[]).slice().sort((a,b)=>a.d<b.d?1:-1);
+  $("evList").innerHTML=ev.length?ev.map((e,i)=>`<div class="ev"><div><b>${esc(fmt(pd(e.d)))}</b> · ${esc(e.t)}<br><span class="note">${esc(e.n)}</span></div><button data-delev="${esc(e.d+"|"+e.t+"|"+e.n)}">Supprimer</button></div>`).join(""):'<p class="note">Aucun imprévu noté pour l\'instant.</p>'}
+$("v-imprevus").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.sit){sitId=b.dataset.sit;tool={from:"",n:1,half:"jour",to:""};renderImp();return}
+  if(b.dataset.apply){const ex=pendingOpts[b.dataset.apply];if(!ex)return;for(const[k,v]of Object.entries(ex)){undo.push({k,v:S.entries[k]||""});S.entries[k]=v}
+    const x=SITS.find(z=>z.id===sitId);S.events.push({d:Object.keys(ex)[0],t:x.t,n:"Posé : "+Object.entries(ex).map(([k,v])=>fmtS(pd(k))+" "+v).join(", ")});changed();return}
+  if(b.id==="sickFree"){const f=pd(tool.from||iso(new Date())),t=pd(tool.to||tool.from||iso(new Date()));const freed=[];for(let d=f;d<=t;d=add(d,1)){const k=key(d);if(S.entries[k]){undo.push({k,v:S.entries[k]});freed.push(fmtS(d)+" "+S.entries[k]);delete S.entries[k]}}
+    S.events.push({d:iso(f),t:"Malade pendant mes congés",n:"Jours retirés (à reposer) : "+freed.join(", ")});changed();return}
+  if(b.id==="copyMsg"){try{await navigator.clipboard.writeText($("msg").value);b.textContent="Copié ✓"}catch(err){$("msg").select();b.textContent="Sélectionné : fais Copier"}return}
+  if(b.id==="logEv"){const x=SITS.find(z=>z.id===sitId);S.events.push({d:iso(new Date()),t:x.t,n:"Message préparé"});changed();return}
+  if(b.dataset.delev){const i=S.events.findIndex(x=>x.d+"|"+x.t+"|"+x.n===b.dataset.delev);if(i>=0){S.events.splice(i,1);changed()}}});
+$("v-imprevus").addEventListener("change",e=>{const t=e.target;if(t.dataset.tool){tool[t.dataset.tool]=t.dataset.tool==="n"?Number(t.value):t.value;renderImp()}});
+$("evForm").addEventListener("submit",e=>{e.preventDefault();const d=$("evDate").value;if(!/^\d{4}-\d\d-\d\d$/.test(d))return;S.events.push({d,t:$("evType").value,n:$("evNote").value.slice(0,500)});$("evNote").value="";changed()});
+
+// ---------- évènements ----------
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;for(const x of $("tabs").children)x.setAttribute("aria-selected",x===b);for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+tab;render()});
+$("year").innerHTML=YEARS.map(y=>`<option ${y===year?"selected":""}>${y}</option>`).join("");
+$("year").addEventListener("change",e=>{year=Number(e.target.value);render()});
+$("brushes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.id!=="undo")return;const u=undo.pop();if(u){if(u.v)S.entries[u.k]=u.v;else delete S.entries[u.k];changed()}});
+$("months").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.getAttribute("aria-disabled"))return;const k=b.dataset.k,prev=S.entries[k]||"";const nv=CYCLE[(CYCLE.indexOf(prev)+1)%CYCLE.length];undo.push({k,v:prev});if(undo.length>200)undo.shift();if(nv)S.entries[k]=nv;else delete S.entries[k];changed()});
+$("style").addEventListener("change",e=>{style=Number(e.target.value);renderProps()});
+$("apply").addEventListener("click",()=>{$("confirmTxt").textContent=`Remplacer tous tes jours posés en ${year} par la proposition ${style+1} ?`;$("confirm").classList.add("on")});
+$("no").addEventListener("click",()=>$("confirm").classList.remove("on"));
+$("yes").addEventListener("click",()=>{const code=proposal(year,style),old={};for(const k of Object.keys(S.entries))if(k.startsWith(year+"-")){old[k]=S.entries[k];delete S.entries[k]}Object.assign(S.entries,code);lastApply={y:year,old};$("confirm").classList.remove("on");changed()});
+$("undoApply").addEventListener("click",()=>{if(!lastApply)return;for(const k of Object.keys(S.entries))if(k.startsWith(lastApply.y+"-"))delete S.entries[k];Object.assign(S.entries,lastApply.old);lastApply=null;changed()});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.s){const v=Number(t.value);if(!isNaN(v)&&t.value!==""){S.settings[t.dataset.s]=v;changed(false)}}else if(t.dataset.o){const p=t.dataset.o;if(t.value==="")delete S.overrides[p];else{const v=Number(t.value);if(isNaN(v))return;const cur=startCP(Number(p)+1);if(Math.abs(v-cur)<0.005)return;S.overrides[p]=v}changed(false)}});
+$("ovReset").addEventListener("click",()=>{delete S.overrides[year-1];changed(false)});
+function changed(rerender=true){dirty=true;rev++;for(const k in propCache)delete propCache[k];render();scheduleSave()}
+
+// ---------- sauvegarde (ce navigateur) ----------
+// ---------- sauvegarde (Firebase, synchronisée) ----------
+let timer=null,again=false,fb=null,docRef=null,unsub=null;const setStatus=t=>{$("status").textContent=t};const LS="mes-conges-cache-v1";
+function cache(){try{localStorage.setItem(LS,JSON.stringify({...S,endVersion:1}))}catch(e){}}
+function scheduleSave(){clearTimeout(timer);cache();setStatus(docRef?"Enregistrement…":"Enregistré sur cet appareil");timer=setTimeout(save,700)}
+async function save(){cache();if(!docRef){setStatus(navigator.onLine?"Non connectée : enregistré sur cet appareil":"Hors ligne : enregistré sur cet appareil");return}
+  if(saving){again=true;return}saving=true;const r=rev;
+  try{await fb.setDoc(docRef,{data:JSON.stringify({...S,endVersion:1}),updated:Date.now()});if(rev===r){dirty=false;setStatus("Synchronisé ✓")}}
+  catch(e){setStatus("Échec de la synchronisation : modifie un jour pour réessayer");again=false}
+  saving=false;if(again){again=false;save()}}
+function load(d){if(!d)return;const e={};for(const[k,v]of Object.entries(d.entries||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&CODES.includes(v))e[k]=v;
+  const st={...DEF};for(const k in DEF){const v=Number((d.settings||{})[k]);if(!isNaN(v)&&(d.settings||{})[k]!==undefined)st[k]=v}
+  const ov={...BASE_END};const os=d.settings||{};if(os.soldeOct2026!==undefined&&!d.endVersion){ov["2026"]=Math.round((Number(os.soldeOct2026)+2*st.cpMois-Number(os.cpNov26||0)-Number(os.cpDec26||0))*100)/100}
+  if(d.endVersion)for(const[k,v]of Object.entries(d.overrides||{}))if(/^\d{4}$/.test(k)&&v!==null&&!isNaN(Number(v)))ov[k]=Number(v);
+  if(d.endVersion&&d.overrides&&!("2026" in d.overrides))delete ov["2026"];
+  const ev=Array.isArray(d.events)?d.events.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)).slice(0,500).map(x=>({d:String(x.d),t:String(x.t||"").slice(0,60),n:String(x.n||"").slice(0,500)})):[];
+  S={entries:e,settings:st,overrides:ov,events:ev}}
+const INITIAL={endVersion:1,entries:{},settings:{},overrides:{},events:[]};
+const authEl=$("auth"),authMsg=t=>{$("authMsg").textContent=t};
+const ERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"Mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cet e-mail.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : connecte-toi.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-email":"E-mail invalide.","auth/network-request-failed":"Pas de connexion internet.","auth/too-many-requests":"Trop d'essais, réessaie dans quelques minutes.","auth/operation-not-allowed":"Active « E-mail/Mot de passe » dans Firebase > Authentication."};
+const errMsg=e=>ERR[e&&e.code]||("Erreur : "+((e&&e.code)||e));
+function applyRemote(d){load(d);resetSim();for(const k in propCache)delete propCache[k];cache();render()}
+let hadCache=false;
+try{const l=localStorage.getItem(LS);hadCache=!!l;load(l?JSON.parse(l):INITIAL)}catch(e){load(INITIAL)}
+render();setStatus("Connexion…");
+(async()=>{
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!cfg.apiKey||/COLLE/.test(cfg.apiKey)){setStatus("Configuration Firebase manquante (fichier config.js)");return}
+  try{
+    const F=await import("./firebase.js"),A=F,AU=F,FS=F;
+    const app=A.initializeApp(cfg),auth=AU.getAuth(app),db=FS.getFirestore(app);
+    if(cfg.emulator){AU.connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});FS.connectFirestoreEmulator(db,"127.0.0.1",8080)}
+    fb={setDoc:FS.setDoc};
+    $("authForm").addEventListener("submit",async e=>{e.preventDefault();authMsg("Connexion…");try{await AU.signInWithEmailAndPassword(auth,$("email").value.trim(),$("pwd").value)}catch(err){authMsg(errMsg(err))}});
+    $("signup").addEventListener("click",async()=>{if(!$("authForm").reportValidity())return;authMsg("Création du compte…");try{await AU.createUserWithEmailAndPassword(auth,$("email").value.trim(),$("pwd").value)}catch(err){authMsg(errMsg(err))}});
+    $("forgot").addEventListener("click",async()=>{const em=$("email").value.trim();if(!em){authMsg("Écris ton e-mail d'abord.");return}try{await AU.sendPasswordResetEmail(auth,em);authMsg("E-mail de réinitialisation envoyé.")}catch(err){authMsg(errMsg(err))}});
+    $("logout").addEventListener("click",async()=>{if(dirty)await save();await AU.signOut(auth)});
+    AU.onAuthStateChanged(auth,user=>{
+      if(unsub){unsub();unsub=null}docRef=null;
+      if(!user){authEl.classList.add("on");$("logout").hidden=true;setStatus("Non connectée");return}
+      authEl.classList.remove("on");authMsg("");$("logout").hidden=false;setStatus("Synchronisation…");
+      docRef=FS.doc(db,"users",user.uid);let first=true;
+      unsub=FS.onSnapshot(docRef,{includeMetadataChanges:true},snap=>{
+        if(snap.metadata.hasPendingWrites)return;
+        if(snap.metadata.fromCache){if(!dirty)setStatus("Hors ligne : modifications gardées sur cet appareil");if(!snap.exists())return}
+        const isFirst=first;first=false;
+        if(!snap.exists()){ if(isFirst){ if(Object.keys(S.entries).length||hadCache){dirty=true;rev++;save()} else setStatus("Synchronisé ✓ (planning vide : importe ta sauvegarde)") } return }
+        if(dirty||saving)return;
+        let d=null;try{d=JSON.parse(snap.data().data)}catch(e){}
+        if(d){applyRemote(d);if(!snap.metadata.fromCache)setStatus("Synchronisé ✓")}
+      },()=>setStatus("Lecture impossible : vérifie les règles Firestore"));
+    });
+  }catch(e){setStatus("Hors ligne : enregistré sur cet appareil")}
+})();
+window.addEventListener("online",()=>{if(dirty)save()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty){clearTimeout(timer);save()}});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+$("exp").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({...S,endVersion:1},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mes-conges-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+$("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.entries!=="object")throw 0;load({...d,endVersion:1});resetSim();for(const k in propCache)delete propCache[k];dirty=true;rev++;render();save().then(()=>{if(!dirty)setStatus("Sauvegarde importée et synchronisée ✓")})}catch(err){setStatus("Fichier non reconnu")}e.target.value=""});
+}
+</script>
+</body>
+</html>
