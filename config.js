@@ -1,10 +1,9 @@
-// Remplace ce bloc par la configuration de TON projet Firebase
-// (Firebase > Paramètres du projet > Vos applications > Configuration du SDK > Config)
+// Configuration Firebase de Mes congés
 window.FIREBASE_CONFIG = {
-  apiKey: "COLLE_ICI",
-  authDomain: "COLLE_ICI",
-  projectId: "COLLE_ICI",
-  storageBucket: "COLLE_ICI",
-  messagingSenderId: "COLLE_ICI",
-  appId: "COLLE_ICI"
+  apiKey: "AIzaSyBj4gs9brnwXD3SSJxabJUSPITu7lI-8kU",
+  authDomain: "mes-conges-adcc8.firebaseapp.com",
+  projectId: "mes-conges-adcc8",
+  storageBucket: "mes-conges-adcc8.firebasestorage.app",
+  messagingSenderId: "25148897926",
+  appId: "1:25148897926:web:e16588a9bbb273a8bb6f07"
 };
