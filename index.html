@@ -176,7 +176,10 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
 
   <section id="v-reglages" hidden>
     <div class="panel"><h2>Paramètres</h2><div class="form" id="form"></div>
-      <p class="note" id="ovNote"></p><button id="ovReset" hidden>Revenir au calcul automatique</button></div>
+      <p class="note" id="ovNote"></p><button id="ovReset" hidden>Revenir au calcul automatique</button>
+      <h3>Recaler avec ma fiche de paie</h3><p class="note">Si le solde CP de ta fiche de paie ne correspond pas au calcul, saisis-le ici : l'application repart de ce chiffre à la fin du mois indiqué.</p>
+      <div class="form"><label>Mois<select id="anMonth"></select></label><label>Solde CP réel en fin de mois<input type="number" step="0.01" id="anVal"></label></div>
+      <div class="row"><button id="anAdd">Enregistrer ce solde</button></div><ul id="anList" class="note"></ul></div>
   </section>
 </div>
 
@@ -189,7 +192,8 @@ const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","
 const YEARS=Array.from({length:Math.max(2050,new Date().getFullYear()+25)-2026+1},(_,i)=>2026+i);
 const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5};
 const BASE_END={"2026":1.56}; // solde CP fin 2026 : -2,6 fin octobre 2026 + 2 x 2,08
-let S={entries:{},settings:{...DEF},overrides:{...BASE_END},events:[]};
+const BASE_ANCH={"2026-10":-2.6}; // solde réel fin octobre 2026 (fiche de paie)
+let S={entries:{},settings:{...DEF},overrides:{...BASE_END},anchors:{...BASE_ANCH},events:[]};
 let year=Math.min(YEARS[YEARS.length-1],Math.max(2026,new Date().getFullYear()));
 let brush="CP",dirty=false,rev=0,undo=[],dbRef=null,saving=false,pendingSave=false,lastApply=null;
 const $=id=>document.getElementById(id);
@@ -213,8 +217,8 @@ function sim(y,codeOf){const st=S.settings,start=startCP(y);let cpC=start,cpR=st
   for(let m=1;m<=12;m++){let ouv=0,cp=0,rt=0,fz=0;
     for(let d=D(y,m,1);d.getMonth()===m-1;d=add(d,1)){if(isOff(d))continue;ouv++;const c=codeOf(key(d));if(c&&VAL[c]){cp+=VAL[c][0];rt+=VAL[c][1];fz+=VAL[c][2]}}
     const june=m===Number(st.renouv);const base=june?Math.min(0,cpR):cpR;
-    cpC=june?st.cpMois:cpC+st.cpMois;const low=base-cp;cpR=base+st.cpMois-cp;rtt=rtt+st.rttMois-rt;rttC+=st.rttMois;
-    rows.push({m,ouv,cp,rt,fz,cpC,cpR,low,rtt,rttC,client:ouv-cp-rt-fz})}
+    cpC=june?st.cpMois:cpC+st.cpMois;let low=base-cp;cpR=base+st.cpMois-cp;const ak=y+"-"+String(m).padStart(2,"0"),an=S.anchors&&S.anchors[ak]!==undefined?Number(S.anchors[ak]):null;if(an!==null&&!isNaN(an)){cpR=an;low=Math.min(low,an)}rtt=rtt+st.rttMois-rt;rttC+=st.rttMois;
+    rows.push({m,ouv,cp,rt,fz,cpC,cpR,low,rtt,rttC,client:ouv-cp-rt-fz,anch:an!==null&&!isNaN(an)})}
   const tot=k=>rows.reduce((s,r)=>s+r[k],0);
   return{rows,start,ouv:tot("ouv"),cp:tot("cp"),rt:tot("rt"),fz:tot("fz"),client:tot("client"),endCP:rows[11].cpR,endRTT:rows[11].rtt,low:Math.min(...rows.map(r=>r.low))}}
 const simCache={};
@@ -317,7 +321,9 @@ function renderForm(){const p=year-1,ov=endOverride(p),tracked=p>=YEARS[0]&&!(p=
   $("form").innerHTML=`<label>Solde CP fin ${p}<input type="number" step="0.01" data-o="${p}" value="${esc(num(startCP(year)).replace(",","."))}"></label>`+FIELDS.map(([k,l,s])=>`<label>${l}<input type="number" step="${s}" data-s="${k}" value="${esc(S.settings[k])}"></label>`).join("");
   const auto=p>=YEARS[0]?autoEnd(p):null;
   $("ovNote").textContent=ov!==null?`Valeur saisie à la main (ta fiche de paie).`+(auto!==null&&p!==2026?` Le suivi des soldes ${p} donne ${num(auto)}.`:p===2026?" 2026 n'est pas suivi dans l'appli : valeur de départ = -2,6 fin octobre 2026 + 2 × 2,08.":""):`Repris automatiquement du suivi des soldes ${p} (CP restants au 31/12/${p}). Modifie-le seulement pour corriger avec ta fiche de paie.`;
-  $("ovReset").hidden=ov===null||p===2026}
+  $("ovReset").hidden=ov===null||p===2026;
+  const am=$("anMonth"),keep=am.value;am.innerHTML=MOIS.map((n,i)=>`<option value="${year}-${String(i+1).padStart(2,"0")}">${n} ${year}</option>`).join("");if(keep&&keep.startsWith(year+"-"))am.value=keep;
+  const ks=Object.keys(S.anchors||{}).sort();$("anList").innerHTML=ks.length?ks.map(k=>{const[a,b]=k.split("-");return`<li>Fin ${MOIS[Number(b)-1].toLowerCase()} ${a} : <b>${num(S.anchors[k])}</b> CP <button data-andel="${k}">Supprimer</button></li>`}).join(""):"<li>Aucun solde saisi.</li>"}
 function autoEnd(p){const s=S.overrides[p];delete S.overrides[p];resetSim();const v=simYear(p).endCP;if(s!==undefined)S.overrides[p]=s;resetSim();return v}
 
 // ---------- imprévus ----------
@@ -415,6 +421,8 @@ $("yes").addEventListener("click",()=>{const code=proposal(year,style),old={};fo
 $("undoApply").addEventListener("click",()=>{if(!lastApply)return;for(const k of Object.keys(S.entries))if(k.startsWith(lastApply.y+"-"))delete S.entries[k];Object.assign(S.entries,lastApply.old);lastApply=null;changed()});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.s){const v=Number(t.value);if(!isNaN(v)&&t.value!==""){S.settings[t.dataset.s]=v;changed(false)}}else if(t.dataset.o){const p=t.dataset.o;if(t.value==="")delete S.overrides[p];else{const v=Number(t.value);if(isNaN(v))return;const cur=startCP(Number(p)+1);if(Math.abs(v-cur)<0.005)return;S.overrides[p]=v}changed(false)}});
 $("ovReset").addEventListener("click",()=>{delete S.overrides[year-1];changed(false)});
+$("anAdd").addEventListener("click",()=>{const v=$("anVal").value;if(v===""||isNaN(Number(v)))return;S.anchors={...(S.anchors||{}),[$("anMonth").value]:Math.round(Number(v)*100)/100};$("anVal").value="";changed(false)});
+document.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.andel;if(k){delete S.anchors[k];changed(false)}});
 function changed(rerender=true){dirty=true;rev++;for(const k in propCache)delete propCache[k];render();scheduleSave()}
 
 // ---------- sauvegarde (ce navigateur) ----------
@@ -433,7 +441,8 @@ function load(d){if(!d)return;const e={};for(const[k,v]of Object.entries(d.entri
   if(d.endVersion)for(const[k,v]of Object.entries(d.overrides||{}))if(/^\d{4}$/.test(k)&&v!==null&&!isNaN(Number(v)))ov[k]=Number(v);
   if(d.endVersion&&d.overrides&&!("2026" in d.overrides))delete ov["2026"];
   const ev=Array.isArray(d.events)?d.events.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)).slice(0,500).map(x=>({d:String(x.d),t:String(x.t||"").slice(0,60),n:String(x.n||"").slice(0,500)})):[];
-  S={entries:e,settings:st,overrides:ov,events:ev}}
+  const an={};if(d.anchors&&typeof d.anchors==="object"){for(const[k,v]of Object.entries(d.anchors))if(/^\d{4}-\d\d$/.test(k)&&v!==null&&v!==""&&!isNaN(Number(v)))an[k]=Number(v)}else Object.assign(an,BASE_ANCH);
+  S={entries:e,settings:st,overrides:ov,anchors:an,events:ev}}
 const INITIAL={endVersion:1,entries:{},settings:{},overrides:{},events:[]};
 const authEl=$("auth"),authMsg=t=>{$("authMsg").textContent=t};
 const ERR={"auth/invalid-credential":"E-mail ou mot de passe incorrect.","auth/wrong-password":"Mot de passe incorrect.","auth/user-not-found":"Aucun compte avec cet e-mail.","auth/email-already-in-use":"Un compte existe déjà avec cet e-mail : connecte-toi.","auth/weak-password":"Mot de passe trop court (6 caractères minimum).","auth/invalid-email":"E-mail invalide.","auth/network-request-failed":"Pas de connexion internet.","auth/too-many-requests":"Trop d'essais, réessaie dans quelques minutes.","auth/operation-not-allowed":"Active « E-mail/Mot de passe » dans Firebase > Authentication."};
