@@ -78,6 +78,7 @@ tr.june td{background:light-dark(#fff8dc,#2b2614)}
 .scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
 .note{font-size:13px;color:var(--mute);margin:8px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:#2F6B5E;color:#fff;border-color:#2F6B5E}.grey{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--we);color:var(--mute);box-sizing:border-box}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -175,11 +176,13 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
   </section>
 
   <section id="v-reglages" hidden>
-    <div class="panel"><h2>Paramètres</h2><div class="form" id="form"></div>
+    <div class="panel"><h2>Client</h2><div class="form" id="fMission"></div><p class="note" id="misNote"></p></div>
+    <div class="panel"><h2>CP et RTT acquis</h2><div class="form" id="form"></div>
       <p class="note" id="ovNote"></p><button id="ovReset" hidden>Revenir au calcul automatique</button>
       <h3>Recaler avec ma fiche de paie</h3><p class="note">Si le solde CP de ta fiche de paie ne correspond pas au calcul, saisis-le ici : l'application repart de ce chiffre à la fin du mois indiqué.</p>
       <div class="form"><label>Mois<select id="anMonth"></select></label><label>Solde CP réel en fin de mois<input type="number" step="0.01" id="anVal"></label></div>
       <div class="row"><button id="anAdd">Enregistrer ce solde</button></div><ul id="anList" class="note"></ul></div>
+    <div class="panel"><h2>Renouvellement des CP et RTT</h2><div class="form" id="fRenouv"></div><p class="note" id="renNote"></p></div>
   </section>
 </div>
 
@@ -191,10 +194,12 @@ const LBL={"SansSolde":"Sans solde","½SansSolde":"½ sans solde"},SHORT={"Freez
 const VAL={"CP":[1,0,0],"½CP":[.5,0,0],"RTT":[0,1,0],"½RTT":[0,.5,0],"Freeze":[0,0,1],"½Freeze":[0,0,.5],"SansSolde":[0,0,0,1],"½SansSolde":[0,0,0,.5]};
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const YEARS=Array.from({length:Math.max(2050,new Date().getFullYear()+25)-2026+1},(_,i)=>2026+i);
-const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5,debut:""};
-function mStart(y){const v=S.settings.debut;if(!v||!/^\d{4}-\d\d-\d\d$/.test(v))return null;const d=new Date(v+"T00:00:00");return d.getFullYear()===y?d:d.getFullYear()>y?"after":null}
-function inMission(d){const m=mStart(d.getFullYear());return m===null?true:m==="after"?false:d>=m}
-function cibleY(y){const c=Number(S.settings.cible),m=mStart(y);if(m===null)return c;if(m==="after")return 0;const w=daysOf(y).filter(d=>!isOff(d)),w2=w.filter(inMission);return Math.round(c*w2.length/w.length)}
+const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5,debut:"",fin:"",enCours:true,client:""};
+const pDate=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)?new Date(v+"T00:00:00"):null;
+function mWin(){const a=pDate(S.settings.debut),b=S.settings.enCours===false?pDate(S.settings.fin):null;return{a,b}}
+function inMission(d){const{a,b}=mWin();return(!a||d>=a)&&(!b||d<=b)}
+function cibleY(y){const c=Number(S.settings.cible),w=daysOf(y).filter(d=>!isOff(d)),w2=w.filter(inMission);return w2.length===w.length?c:Math.round(c*w2.length/w.length)}
+function misTxt(y){const{a,b}=mWin(),w=daysOf(y).filter(d=>!isOff(d)),w2=w.filter(inMission);if(w2.length===w.length)return"";if(!w2.length)return" (pas de mission cette année)";const f=d=>`${d.getDate()} ${MOIS[d.getMonth()].toLowerCase()}`;const s1=a&&a.getFullYear()===y,e1=b&&b.getFullYear()===y;return s1&&e1?` (mission du ${f(a)} au ${f(b)})`:s1?` (mission depuis le ${f(a)})`:` (mission jusqu'au ${f(b)})`}
 const BASE_END={"2026":1.56}; // solde CP fin 2026 : -2,6 fin octobre 2026 + 2 x 2,08
 const BASE_ANCH={"2026-10":-2.6}; // solde réel fin octobre 2026 (fiche de paie)
 let S={entries:{},settings:{...DEF},overrides:{...BASE_END},anchors:{...BASE_ANCH},events:[]};
@@ -272,7 +277,7 @@ function allocate(y,days){const st=S.settings,code={};let cp=startCP(y),rtt=0,to
     if(m===12)for(const d of md.slice().reverse()){if(rtt<1)break;const k=key(d);if(code[k]!=="RTT"){if(code[k]==="CP")cp++;code[k]="RTT";rtt--}}}
   return code}
 const propCache={};
-function proposal(y,s){const k=y+"-"+s+"-"+startCP(y)+"-"+cibleY(y)+"-"+S.settings.debut;if(!propCache[k])propCache[k]=allocate(y,genDays(y,s));return propCache[k]}
+function proposal(y,s){const k=y+"-"+s+"-"+startCP(y)+"-"+cibleY(y)+"-"+S.settings.debut+"-"+S.settings.fin+"-"+S.settings.enCours;if(!propCache[k])propCache[k]=allocate(y,genDays(y,s));return propCache[k]}
 
 // ---------- destinations ----------
 const DEST=[["Canaries (Tenerife)","Doux et ensoleillé (20-22 °C), à 4 h de vol","tfs","Tenerife"],["Canaries (Grande Canarie)","Soleil d'hiver, eau autour de 19 °C","lpa","Las%20Palmas"],["Maroc (Marrakech)","22-25 °C, avant les grosses chaleurs","rak","Marrakech"],["Andalousie (Séville)","Printemps idéal, orangers en fleurs","svq","Seville"],["Portugal (Lisbonne)","Doux et lumineux, avant la foule","lis","Lisbonne"],["Grèce (Crète)","Mer déjà chaude, moins de monde qu'en août","her","Heraklion"],["Croatie (Split)","Plein été, îles et criques","spu","Split"],["Écosse (Édimbourg)","Fraîcheur quand le sud étouffe","edi","Edinburgh"],["Sicile (Palerme)","Mer encore chaude, prix plus bas","pmo","Palermo"],["Malte","25 °C, baignade encore possible","mla","Malta"],["Dubaï","28 °C, début de la haute saison","dxb","Dubai"],["Canaries (Tenerife)","Soleil pour les fêtes, 21 °C","tfs","Tenerife"]];
@@ -282,8 +287,8 @@ function links(b){const t=DEST[b.a.getMonth()];return`<a href="https://www.skysc
 
 // ---------- rendu ----------
 let tab="planning";
-function kpiHTML(r,y){const cy=cibleY(y),rest=r.client-cy,ms=mStart(y);
-  return[[`${num(r.client,0)} / ${cy}`,`Jours chez le client en ${y}`+(ms instanceof Date?` (mission depuis le ${ms.getDate()} ${MOIS[ms.getMonth()].toLowerCase()})`:ms==="after"?" (mission pas encore commencée)":""),""],[num(Math.max(0,rest),1),"Jours qu'il reste à poser",rest>0?"neg":"okc"],...(()=>{const rn=Number(S.settings.renouv),i=Math.min(11,Math.max(1,rn-1))-1,v=r.rows[i].cpR,m1=MOIS[i].toLowerCase(),m2=MOIS[Math.min(11,rn-1)].toLowerCase();
+function kpiHTML(r,y){const cy=cibleY(y),rest=r.client-cy;
+  return[[`${num(r.client,0)} / ${cy}`,`Jours chez le client en ${y}`+misTxt(y),""],[num(Math.max(0,rest),1),"Jours qu'il reste à poser",rest>0?"neg":"okc"],...(()=>{const rn=Number(S.settings.renouv),i=Math.min(11,Math.max(1,rn-1))-1,v=r.rows[i].cpR,m1=MOIS[i].toLowerCase(),m2=MOIS[Math.min(11,rn-1)].toLowerCase();
     return[[num(v),`CP restants fin ${m1} (janvier → ${m1})`,v<0?"neg":""],[num(r.endCP),`CP restants fin décembre (${m2} → décembre)`,r.endCP<0?"neg":""]]})(),[num(r.endRTT),"RTT restants fin décembre (janvier → décembre)",r.endRTT<0?"bad":""],[num(r.low),"CP au plus bas",r.low<-S.settings.tol?"bad":r.low<0?"neg":""]]
   .map(([v,l,c])=>`<div class="kpi"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}
 function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r,year);
@@ -320,12 +325,16 @@ function renderProps(){$("propTitle").textContent="Propositions "+year;
     h+=`<div title="${d} ${MOIS[m-1]}${c?" : "+c:""}" style="background:${feries(year).has(k)?"var(--fer)":isOff(dt)?"var(--we)":c==="CP"?"var(--cp)":c==="½CP"?"var(--hcp)":c==="RTT"?"var(--rtt)":c==="½RTT"?"var(--hrtt)":c==="Freeze"?"var(--frz)":c==="½Freeze"?"var(--hfrz)":c==="SansSolde"?"var(--ss)":c==="½SansSolde"?"var(--hss)":""}"></div>`}h+="</div></div>"}
   $("propCal").innerHTML=h+'<p class="note">Vert = CP, bleu = RTT, violet = freeze, orange = férié, gris = week-end.</p>';
   $("undoApply").hidden=!(lastApply&&lastApply.y===year)}
-const FIELDS=[["cpMois","CP acquis par mois",0.01],["rttMois","RTT acquis par mois",0.01],["cible","Jours chez le client sur une année complète",1],["renouv","Mois de renouvellement des CP (6 = juin)",1],["tol","Découvert CP toléré avant alerte (jours)",0.5]];
+const FIELDS=[["cpMois","CP acquis par mois",0.01],["rttMois","RTT acquis par mois",0.01],["tol","Découvert CP toléré avant alerte (jours)",0.5]];
 function renderForm(){const p=year-1,ov=endOverride(p),tracked=p>=YEARS[0]&&!(p===2026&&ov!==null&&S.overrides[p]===BASE_END[p]&&false);
-  $("form").innerHTML=`<label>Début de mission chez le client<input type="date" id="debut" value="${esc(S.settings.debut||"")}"></label><label>Solde CP fin ${p}<input type="number" step="0.01" data-o="${p}" value="${esc(num(startCP(year)).replace(",","."))}"></label>`+FIELDS.map(([k,l,s])=>`<label>${l}<input type="number" step="${s}" data-s="${k}" value="${esc(S.settings[k])}"></label>`).join("");
+  const st=S.settings,on=st.enCours!==false;
+  $("fMission").innerHTML=`<label style="grid-column:1/-1">Client<input type="text" data-t="client" placeholder="Nom du client" value="${esc(st.client||"")}"></label><label>Toujours chez le client ?<span class="seg"><button type="button" data-enc="1" class="${on?"on":""}" aria-pressed="${on}">Oui</button><button type="button" data-enc="0" class="${on?"":"on"}" aria-pressed="${!on}">Non</button></span></label><label>Jours chez le client sur une année complète<input type="number" step="1" data-s="cible" value="${esc(st.cible)}"></label><label>Date de début<input type="date" data-t="debut" value="${esc(st.debut||"")}"></label>`+(on?`<label>Date de fin<span class="grey">Mission en cours</span></label>`:`<label>Date de fin<input type="date" data-t="fin" value="${esc(st.fin||"")}"></label>`);
+  {const cy=cibleY(year),{a,b}=mWin();$("misNote").textContent=`Objectif ${year} : ${cy} jours chez le client`+(cy!==Number(st.cible)?` (${st.cible} jours au prorata des jours ouvrés : ${misTxt(year).slice(2,-1)}).`:".")+(!on&&!b?" Indique la date de fin de mission.":"")}
+  $("fRenouv").innerHTML=`<label>Mois de renouvellement des CP<select data-s="renouv">${MOIS.map((n,i)=>`<option value="${i+1}" ${Number(st.renouv)===i+1?"selected":""}>${n}</option>`).join("")}</select></label><label>Renouvellement des RTT<span class="grey">1er janvier</span></label>`;
+  $("renNote").textContent=`CP : au 1er ${MOIS[Number(st.renouv)-1].toLowerCase()}, un solde positif est perdu et un solde négatif est reporté. RTT : ${String(st.rttMois).replace(".",",")} par mois, ceux non pris au 31 décembre sont perdus.`;
+  $("form").innerHTML=`<label>Solde CP fin ${p}<input type="number" step="0.01" data-o="${p}" value="${esc(num(startCP(year)).replace(",","."))}"></label>`+FIELDS.map(([k,l,s])=>`<label>${l}<input type="number" step="${s}" data-s="${k}" value="${esc(S.settings[k])}"></label>`).join("");
   const auto=p>=YEARS[0]?autoEnd(p):null;
   $("ovNote").textContent=ov!==null?`Valeur saisie à la main (ta fiche de paie).`+(auto!==null&&p!==2026?` Le suivi des soldes ${p} donne ${num(auto)}.`:p===2026?" 2026 n'est pas suivi dans l'appli : valeur de départ = -2,6 fin octobre 2026 + 2 × 2,08.":""):`Repris automatiquement du suivi des soldes ${p} (CP restants au 31/12/${p}). Modifie-le seulement pour corriger avec ta fiche de paie.`;
-  {const ms=mStart(year),cy=cibleY(year);$("ovNote").textContent+=ms instanceof Date?` Objectif ${year} : ${cy} jours chez le client (${S.settings.cible} jours au prorata des jours ouvrés depuis le début de mission).`:ms==="after"?` Mission pas encore commencée en ${year} : objectif 0 jour.`:` Objectif ${year} : ${cy} jours chez le client.`}
   $("ovReset").hidden=ov===null||p===2026;
   const am=$("anMonth"),keep=am.value;am.innerHTML=MOIS.map((n,i)=>`<option value="${year}-${String(i+1).padStart(2,"0")}">${n} ${year}</option>`).join("");if(keep&&keep.startsWith(year+"-"))am.value=keep;
   const ks=Object.keys(S.anchors||{}).sort();$("anList").innerHTML=ks.length?ks.map(k=>{const[a,b]=k.split("-");return`<li>Fin ${MOIS[Number(b)-1].toLowerCase()} ${a} : <b>${num(S.anchors[k])}</b> CP <button data-andel="${k}">Supprimer</button></li>`}).join(""):"<li>Aucun solde saisi.</li>"}
@@ -424,9 +433,10 @@ $("apply").addEventListener("click",()=>{$("confirmTxt").textContent=`Remplacer 
 $("no").addEventListener("click",()=>$("confirm").classList.remove("on"));
 $("yes").addEventListener("click",()=>{const code=proposal(year,style),old={};for(const k of Object.keys(S.entries))if(k.startsWith(year+"-")){old[k]=S.entries[k];delete S.entries[k]}Object.assign(S.entries,code);lastApply={y:year,old};$("confirm").classList.remove("on");changed()});
 $("undoApply").addEventListener("click",()=>{if(!lastApply)return;for(const k of Object.keys(S.entries))if(k.startsWith(lastApply.y+"-"))delete S.entries[k];Object.assign(S.entries,lastApply.old);lastApply=null;changed()});
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="debut"){S.settings.debut=t.value||"";changed(false);return}if(t.dataset.s){const v=Number(t.value);if(!isNaN(v)&&t.value!==""){S.settings[t.dataset.s]=v;changed(false)}}else if(t.dataset.o){const p=t.dataset.o;if(t.value==="")delete S.overrides[p];else{const v=Number(t.value);if(isNaN(v))return;const cur=startCP(Number(p)+1);if(Math.abs(v-cur)<0.005)return;S.overrides[p]=v}changed(false)}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.t){S.settings[t.dataset.t]=t.dataset.t==="client"?t.value.trim().slice(0,80):(t.value||"");changed(false);return}if(t.dataset.s){const v=Number(t.value);if(!isNaN(v)&&t.value!==""){S.settings[t.dataset.s]=v;changed(false)}}else if(t.dataset.o){const p=t.dataset.o;if(t.value==="")delete S.overrides[p];else{const v=Number(t.value);if(isNaN(v))return;const cur=startCP(Number(p)+1);if(Math.abs(v-cur)<0.005)return;S.overrides[p]=v}changed(false)}});
 $("ovReset").addEventListener("click",()=>{delete S.overrides[year-1];changed(false)});
 $("anAdd").addEventListener("click",()=>{const v=$("anVal").value;if(v===""||isNaN(Number(v)))return;S.anchors={...(S.anchors||{}),[$("anMonth").value]:Math.round(Number(v)*100)/100};$("anVal").value="";changed(false)});
+document.addEventListener("click",e=>{const en=e.target.dataset&&e.target.dataset.enc;if(en!==undefined){S.settings.enCours=en==="1";changed(false);return}})
 document.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.andel;if(k){delete S.anchors[k];changed(false)}});
 function changed(rerender=true){dirty=true;rev++;for(const k in propCache)delete propCache[k];render();scheduleSave()}
 
@@ -441,7 +451,7 @@ async function save(){cache();if(!docRef){setStatus(navigator.onLine?"Non connec
   catch(e){setStatus("Échec de la synchronisation : modifie un jour pour réessayer");again=false}
   saving=false;if(again){again=false;save()}}
 function load(d){if(!d)return;const e={};for(const[k,v]of Object.entries(d.entries||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&CODES.includes(v))e[k]=v;
-  const st={...DEF};for(const k in DEF){if(k==="debut"){const v=(d.settings||{}).debut;st.debut=typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)?v:"";continue}const v=Number((d.settings||{})[k]);if(!isNaN(v)&&(d.settings||{})[k]!==undefined)st[k]=v}
+  const st={...DEF};for(const k in DEF){const sv=(d.settings||{})[k];if(k==="debut"||k==="fin"){st[k]=typeof sv==="string"&&/^\d{4}-\d\d-\d\d$/.test(sv)?sv:"";continue}if(k==="client"){st.client=typeof sv==="string"?sv.slice(0,80):"";continue}if(k==="enCours"){st.enCours=sv!==false;continue}const v=Number((d.settings||{})[k]);if(!isNaN(v)&&(d.settings||{})[k]!==undefined)st[k]=v}
   const ov={...BASE_END};const os=d.settings||{};if(os.soldeOct2026!==undefined&&!d.endVersion){ov["2026"]=Math.round((Number(os.soldeOct2026)+2*st.cpMois-Number(os.cpNov26||0)-Number(os.cpDec26||0))*100)/100}
   if(d.endVersion)for(const[k,v]of Object.entries(d.overrides||{}))if(/^\d{4}$/.test(k)&&v!==null&&!isNaN(Number(v)))ov[k]=Number(v);
   if(d.endVersion&&d.overrides&&!("2026" in d.overrides))delete ov["2026"];
