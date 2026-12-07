@@ -25,7 +25,7 @@
 --bg:light-dark(#f6f7f9,#0f1217);--card:light-dark(#ffffff,#171b22);--ink:light-dark(#10131a,#e9ecf2);--mute:light-dark(#5c6472,#9aa3b2);
 --line:light-dark(#dfe3ea,#2a303b);--brand:light-dark(#1f4e78,#7fb2e5);--we:light-dark(#c9d1dc,#3b4454);--weink:light-dark(#4a5361,#c3cad6);
 --cp:light-dark(#bfe8c9,#1f5a33);--hcp:light-dark(#def3e3,#1a3f27);--rtt:light-dark(#b9d6f2,#1d4570);--hrtt:light-dark(#dcebf8,#1a3350);
---frz:light-dark(#d8c3ea,#4a2f66);--hfrz:light-dark(#ece0f5,#33224a);--fer:light-dark(#f59e4c,#e8833a);--ferink:light-dark(#5a2a00,#2a1200);--warn:light-dark(#9c5700,#ffcf70);--bad:light-dark(#c00000,#ff7b7b);--ok:light-dark(#11703a,#7fe0a3)}
+--frz:light-dark(#d8c3ea,#4a2f66);--hfrz:light-dark(#ece0f5,#33224a);--ss:light-dark(#f2c9c9,#6a2c34);--hss:light-dark(#f9e3e3,#43222a);--fer:light-dark(#f59e4c,#e8833a);--ferink:light-dark(#5a2a00,#2a1200);--warn:light-dark(#9c5700,#ffcf70);--bad:light-dark(#c00000,#ff7b7b);--ok:light-dark(#11703a,#7fe0a3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
@@ -67,7 +67,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.day:focus-visible
 .day.work{background:light-dark(#fff,#10141a);box-shadow:inset 0 0 0 1px var(--line)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:-4px 0 12px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
 .day.today{box-shadow:inset 0 0 0 2px var(--brand)}
-.c-CP{background:var(--cp)!important}.c-½CP{background:var(--hcp)!important}.c-RTT{background:var(--rtt)!important}.c-½RTT{background:var(--hrtt)!important}.c-Freeze{background:var(--frz)!important}.c-½Freeze{background:var(--hfrz)!important}
+.c-CP{background:var(--cp)!important}.c-½CP{background:var(--hcp)!important}.c-RTT{background:var(--rtt)!important}.c-½RTT{background:var(--hrtt)!important}.c-Freeze{background:var(--frz)!important}.c-½Freeze{background:var(--hfrz)!important}.c-SansSolde{background:var(--ss)!important}.c-½SansSolde{background:var(--hss)!important}
 table{border-collapse:collapse;width:100%;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th{background:var(--brand);color:light-dark(#fff,#0f1217);font-weight:600;text-align:center;white-space:normal}
@@ -132,7 +132,7 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
 
   <section id="v-planning">
     <div class="brushes" id="brushes"></div>
-    <p class="note">Clique sur un jour pour changer son type : 1 clic CP, 2 clics ½ CP, 3 clics RTT, 4 clics ½ RTT, 5 clics Freeze, 6 clics ½ Freeze, 7 clics retour à vide (jour travaillé). Week-ends et jours fériés ne se posent pas.</p>
+    <p class="note">Clique sur un jour pour changer son type : 1 clic CP, 2 clics ½ CP, 3 clics RTT, 4 clics ½ RTT, 5 clics Freeze, 6 clics ½ Freeze, 7 clics sans solde, 8 clics ½ sans solde, 9 clics retour à vide (jour travaillé). Week-ends et jours fériés ne se posent pas.</p>
     <div class="legend"><span><i style="background:light-dark(#fff,#10141a)"></i>Jour travaillé</span><span><i style="background:var(--we)"></i>Week-end</span><span><i style="background:var(--fer)"></i>F = jour férié</span></div>
     <div class="months" id="months"></div>
   </section>
@@ -185,9 +185,10 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
 
 <script>
 {
-const CODES=["CP","½CP","RTT","½RTT","Freeze","½Freeze"];
-const CYCLE=["","CP","½CP","RTT","½RTT","Freeze","½Freeze"];
-const VAL={"CP":[1,0,0],"½CP":[.5,0,0],"RTT":[0,1,0],"½RTT":[0,.5,0],"Freeze":[0,0,1],"½Freeze":[0,0,.5]};
+const CODES=["CP","½CP","RTT","½RTT","Freeze","½Freeze","SansSolde","½SansSolde"];
+const CYCLE=["","CP","½CP","RTT","½RTT","Freeze","½Freeze","SansSolde","½SansSolde"];
+const LBL={"SansSolde":"Sans solde","½SansSolde":"½ sans solde"},SHORT={"Freeze":"Frz","½Freeze":"½Frz","SansSolde":"SS","½SansSolde":"½SS"};const lbl=c=>LBL[c]||c;
+const VAL={"CP":[1,0,0],"½CP":[.5,0,0],"RTT":[0,1,0],"½RTT":[0,.5,0],"Freeze":[0,0,1],"½Freeze":[0,0,.5],"SansSolde":[0,0,0,1],"½SansSolde":[0,0,0,.5]};
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const YEARS=Array.from({length:Math.max(2050,new Date().getFullYear()+25)-2026+1},(_,i)=>2026+i);
 const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5,debut:""};
@@ -217,13 +218,13 @@ function wdays(a,b){const r=[];for(let d=a;d<=b;d=add(d,1))if(!isOff(d))r.push(d
 
 // ---------- calcul des soldes ----------
 function sim(y,codeOf){const st=S.settings,start=startCP(y);let cpC=start,cpR=start,rtt=Number(S.settings.rttStart||0),rttC=rtt,rows=[];
-  for(let m=1;m<=12;m++){let ouv=0,cp=0,rt=0,fz=0,cl=0;
-    for(let d=D(y,m,1);d.getMonth()===m-1;d=add(d,1)){if(isOff(d))continue;ouv++;const c=codeOf(key(d));const v=c&&VAL[c]?VAL[c]:[0,0,0];cp+=v[0];rt+=v[1];fz+=v[2];if(inMission(d))cl+=1-v[0]-v[1]-v[2]}
+  for(let m=1;m<=12;m++){let ouv=0,cp=0,rt=0,fz=0,ss=0,cl=0;
+    for(let d=D(y,m,1);d.getMonth()===m-1;d=add(d,1)){if(isOff(d))continue;ouv++;const c=codeOf(key(d));const v=c&&VAL[c]?VAL[c]:[0,0,0,0];const w=v[3]||0;cp+=v[0];rt+=v[1];fz+=v[2];ss+=w;if(inMission(d))cl+=1-v[0]-v[1]-v[2]-w}
     const june=m===Number(st.renouv);const base=june?Math.min(0,cpR):cpR;
     cpC=june?st.cpMois:cpC+st.cpMois;let low=base-cp;cpR=base+st.cpMois-cp;const ak=y+"-"+String(m).padStart(2,"0"),an=S.anchors&&S.anchors[ak]!==undefined?Number(S.anchors[ak]):null;if(an!==null&&!isNaN(an)){cpR=an;low=Math.min(low,an)}rtt=rtt+st.rttMois-rt;rttC+=st.rttMois;
-    rows.push({m,ouv,cp,rt,fz,cpC,cpR,low,rtt,rttC,client:cl,anch:an!==null&&!isNaN(an)})}
+    rows.push({m,ouv,cp,rt,fz,ss,cpC,cpR,low,rtt,rttC,client:cl,anch:an!==null&&!isNaN(an)})}
   const tot=k=>rows.reduce((s,r)=>s+r[k],0);
-  return{rows,start,ouv:tot("ouv"),cp:tot("cp"),rt:tot("rt"),fz:tot("fz"),client:tot("client"),endCP:rows[11].cpR,endRTT:rows[11].rtt,low:Math.min(...rows.map(r=>r.low))}}
+  return{rows,start,ouv:tot("ouv"),cp:tot("cp"),rt:tot("rt"),fz:tot("fz"),ss:tot("ss"),client:tot("client"),endCP:rows[11].cpR,endRTT:rows[11].rtt,low:Math.min(...rows.map(r=>r.low))}}
 const simCache={};
 function endOverride(y){const v=S.overrides[y];return v!==undefined&&v!==""&&!isNaN(v)?Number(v):null}
 function startCP(y){const ov=endOverride(y-1);if(ov!==null)return ov;if(y-1>=YEARS[0])return simYear(y-1).endCP;return 0}
@@ -233,11 +234,11 @@ const resetSim=()=>{for(const k in simCache)delete simCache[k]};
 // ---------- absences / demandes ----------
 function blocks(y,codeOf){const out=[];let cur=null;
   for(const d of daysOf(y)){const c=codeOf(key(d));
-    if(!isOff(d)&&c&&VAL[c]){if(!cur)cur={a:d,b:d,cp:0,rt:0,fz:0};cur.b=d;cur.cp+=VAL[c][0];cur.rt+=VAL[c][1];cur.fz+=VAL[c][2]}
+    if(!isOff(d)&&c&&VAL[c]){if(!cur)cur={a:d,b:d,cp:0,rt:0,fz:0,ss:0};cur.b=d;cur.cp+=VAL[c][0];cur.rt+=VAL[c][1];cur.fz+=VAL[c][2];cur.ss+=VAL[c][3]||0}
     else if(!isOff(d)&&cur){out.push(cur);cur=null}}
   if(cur)out.push(cur);
-  for(const b of out){b.n=b.cp+b.rt+b.fz;let s=b.a;while(isOff(add(s,-1)))s=add(s,-1);let e=b.b;while(isOff(add(e,1)))e=add(e,1);b.rs=s;b.re=e;b.rest=Math.round((e-s)/864e5)+1;
-    if(b.cp+b.rt===0){b.delai="Dès que connu";b.lim=null}else if(b.n<=5){b.delai="15 jours avant";b.lim=add(b.a,-15)}else{b.delai="1 mois avant";b.lim=new Date(b.a.getFullYear(),b.a.getMonth()-1,b.a.getDate())}}
+  for(const b of out){b.n=b.cp+b.rt+b.fz+b.ss;let s=b.a;while(isOff(add(s,-1)))s=add(s,-1);let e=b.b;while(isOff(add(e,1)))e=add(e,1);b.rs=s;b.re=e;b.rest=Math.round((e-s)/864e5)+1;
+    if(b.cp+b.rt+b.ss===0){b.delai="Dès que connu";b.lim=null}else if(b.n<=5){b.delai="15 jours avant";b.lim=add(b.a,-15)}else{b.delai="1 mois avant";b.lim=new Date(b.a.getFullYear(),b.a.getMonth()-1,b.a.getDate())}}
   return out}
 
 // ---------- propositions ----------
@@ -288,24 +289,24 @@ function kpiHTML(r,y){const cy=cibleY(y),rest=r.client-cy,ms=mStart(y);
 function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r,year);
   ({planning:renderPlanning,soldes:renderSoldes,demandes:renderDem,props:renderProps,imprevus:renderImp,reglages:renderForm})[tab]()}
 function renderPlanning(){const today=key(new Date()),fer=feries(year);
-  $("brushes").innerHTML=[["1","CP","var(--cp)"],["2","½ CP","var(--hcp)"],["3","RTT","var(--rtt)"],["4","½ RTT","var(--hrtt)"],["5","Freeze","var(--frz)"],["6","½ Freeze","var(--hfrz)"]].map(([n,l,col])=>`<span class="brush"><i style="background:${col}"></i>${n} clic${n>1?"s":""} : ${l}</span>`).join("")+`<button id="undo" ${undo.length?"":"disabled"}>Annuler</button>`;
+  $("brushes").innerHTML=[["1","CP","var(--cp)"],["2","½ CP","var(--hcp)"],["3","RTT","var(--rtt)"],["4","½ RTT","var(--hrtt)"],["5","Freeze","var(--frz)"],["6","½ Freeze","var(--hfrz)"],["7","Sans solde","var(--ss)"],["8","½ sans solde","var(--hss)"]].map(([n,l,col])=>`<span class="brush"><i style="background:${col}"></i>${n} clic${n>1?"s":""} : ${l}</span>`).join("")+`<button id="undo" ${undo.length?"":"disabled"}>Annuler</button>`;
   let h="";for(let m=1;m<=12;m++){const first=D(year,m,1),lead=(first.getDay()+6)%7;const rr=simYear(year).rows[m-1];
     h+=`<div class="month"><h3>${MOIS[m-1]}<small>${num(rr.cp+rr.rt+rr.fz,1).replace(",0","")} j posé(s)</small></h3><div class="grid7">`+["L","M","M","J","V","S","D"].map(x=>`<div class="dow">${x}</div>`).join("")+"<div></div>".repeat(lead);
     for(let d=first;d.getMonth()===m-1;d=add(d,1)){const k=key(d),c=S.entries[k],f=fer.get(k),off=isOff(d);
       const cls=f?"fer":off?"off":"work"+(c?" c-"+c:"");
-      h+=`<button class="day ${cls}${k===today?" today":""}" data-k="${k}" ${off?'tabindex="-1" aria-disabled="true"':""} title="${esc(f||(c?c:"Jour travaillé"))}">${d.getDate()}${!off&&c?`<em>${esc(c==="Freeze"?"Frz":c==="½Freeze"?"½Frz":c)}</em>`:f?"<em>F</em>":""}</button>`}
+      h+=`<button class="day ${cls}${k===today?" today":""}" data-k="${k}" ${off?'tabindex="-1" aria-disabled="true"':""} title="${esc(f||(c?lbl(c):"Jour travaillé"))}">${d.getDate()}${!off&&c?`<em>${esc(SHORT[c]||c)}</em>`:f?"<em>F</em>":""}</button>`}
     h+="</div></div>"}$("months").innerHTML=h}
-function soldesRows(r){return`<thead><tr><th>Mois</th><th>Jours ouvrés</th><th>CP cumulés</th><th>CP pris</th><th>CP restants</th><th>CP au plus bas</th><th>RTT cumulés</th><th>RTT pris</th><th>RTT restants</th><th>Freeze</th><th>Chez le client</th><th>Alerte</th></tr></thead><tbody>`+
+function soldesRows(r){return`<thead><tr><th>Mois</th><th>Jours ouvrés</th><th>CP cumulés</th><th>CP pris</th><th>CP restants</th><th>CP au plus bas</th><th>RTT cumulés</th><th>RTT pris</th><th>RTT restants</th><th>Freeze</th><th>Sans solde</th><th>Chez le client</th><th>Alerte</th></tr></thead><tbody>`+
   r.rows.map((x,i)=>{const tol=S.settings.tol,al=[];if(x.cpR<-tol)al.push(`CP sous -${tol}`);if(x.rtt<0)al.push("RTT pris avant d'être cumulés");if(x.fz>0&&(x.cpR>=1||x.rtt>=1))al.push("Freeze alors qu'il reste des CP/RTT");
-    return`<tr class="${x.m===Number(S.settings.renouv)?"june":""}"><td>${MOIS[i]}</td><td>${x.ouv}</td><td>${num(x.cpC)}</td><td>${num(x.cp,1)}</td><td class="${x.cpR<-tol?"bad":x.cpR<0?"neg":""}">${num(x.cpR)}</td><td class="${x.low<0?"neg":""}">${num(x.low)}</td><td>${num(x.rttC)}</td><td>${num(x.rt,1)}</td><td class="${x.rtt<0?"bad":""}">${num(x.rtt)}</td><td>${num(x.fz,1)}</td><td>${num(x.client,1)}</td><td class="l bad">${esc(al.join(" · "))}</td></tr>`}).join("")+
-  `<tr><td><b>Total</b></td><td><b>${r.ouv}</b></td><td></td><td><b>${num(r.cp,1)}</b></td><td><b>${num(r.endCP)}</b></td><td>${num(r.low)}</td><td></td><td><b>${num(r.rt,1)}</b></td><td><b>${num(r.endRTT)}</b></td><td><b>${num(r.fz,1)}</b></td><td><b>${num(r.client,1)}</b></td><td></td></tr></tbody>`}
+    return`<tr class="${x.m===Number(S.settings.renouv)?"june":""}"><td>${MOIS[i]}</td><td>${x.ouv}</td><td>${num(x.cpC)}</td><td>${num(x.cp,1)}</td><td class="${x.cpR<-tol?"bad":x.cpR<0?"neg":""}">${num(x.cpR)}</td><td class="${x.low<0?"neg":""}">${num(x.low)}</td><td>${num(x.rttC)}</td><td>${num(x.rt,1)}</td><td class="${x.rtt<0?"bad":""}">${num(x.rtt)}</td><td>${num(x.fz,1)}</td><td>${num(x.ss,1)}</td><td>${num(x.client,1)}</td><td class="l bad">${esc(al.join(" · "))}</td></tr>`}).join("")+
+  `<tr><td><b>Total</b></td><td><b>${r.ouv}</b></td><td></td><td><b>${num(r.cp,1)}</b></td><td><b>${num(r.endCP)}</b></td><td>${num(r.low)}</td><td></td><td><b>${num(r.rt,1)}</b></td><td><b>${num(r.endRTT)}</b></td><td><b>${num(r.fz,1)}</b></td><td><b>${num(r.ss,1)}</b></td><td><b>${num(r.client,1)}</b></td><td></td></tr></tbody>`}
 function renderSoldes(){const r=simYear(year);$("soldesTitle").textContent="Suivi des soldes "+year;
   const ov=endOverride(year-1);$("startNote").textContent=`Solde CP au 1er janvier ${year} = solde CP fin ${year-1} : ${num(r.start)} — `+(ov!==null?`valeur saisie dans Paramètres (fin ${year-1}).`:year-1>=YEARS[0]?`repris du suivi des soldes ${year-1}.`:"à renseigner dans Paramètres.");
   $("soldes").innerHTML=soldesRows(r)}
 function demRows(bs,today){if(!bs.length)return`<tbody><tr><td class="l">Aucune absence posée cette année.</td></tr></tbody>`;
-  return`<thead><tr><th>N°</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th></tr></thead><tbody>`+bs.map((b,i)=>{
+  return`<thead><tr><th>N°</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Sans solde</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th></tr></thead><tbody>`+bs.map((b,i)=>{
     const st=b.lim?(today>b.lim?["Délai dépassé : envoyer au plus vite","bad"]:["À envoyer avant le "+fmt(b.lim),""]):["Freeze : prévenir les RH","neg"];
-    return`<tr><td>${i+1}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt?" · contient du freeze":""}</td></tr>`}).join("")+"</tbody>"}
+    return`<tr><td>${i+1}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.ss,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt+b.ss?" · contient du freeze":""}${b.ss?" · sans solde : non payé, accord de Kodemade nécessaire":""}</td></tr>`}).join("")+"</tbody>"}
 function renderDem(){$("demTitle").textContent="Demandes "+year;$("dem").innerHTML=demRows(blocks(year,k=>S.entries[k]),new Date())}
 let style=0;
 function renderProps(){$("propTitle").textContent="Propositions "+year;
@@ -316,7 +317,7 @@ function renderProps(){$("propTitle").textContent="Propositions "+year;
   $("propTable").innerHTML=`<thead><tr><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Repos</th><th>Destination conseillée</th><th>Pourquoi</th><th>Prix en direct</th></tr></thead><tbody>`+bs.map(b=>{const t=DEST[b.a.getMonth()];
     return`<tr><td>${fmtS(b.a)}</td><td>${fmtS(b.b)}</td><td>${b.cp||""}</td><td>${b.rt||""}</td><td>${b.fz||""}</td><td class="${b.rest>=14?"okc":""}">${b.rest} j (${fmtS(b.rs)} – ${fmtS(b.re)})</td><td class="l"><b>${esc(t[0])}</b></td><td class="l">${esc(t[1])}</td><td class="l">${links(b)}</td></tr>`}).join("")+"</tbody>";
   let h="";for(let m=1;m<=12;m++){h+=`<div class="minirow"><span>${MOIS[m-1].slice(0,4)}</span><div class="mini">`;for(let d=1;d<=31;d++){const dt=D(year,m,d);if(dt.getMonth()!==m-1){h+='<div style="opacity:0"></div>';continue}const k=key(dt),c=code[k];
-    h+=`<div title="${d} ${MOIS[m-1]}${c?" : "+c:""}" style="background:${feries(year).has(k)?"var(--fer)":isOff(dt)?"var(--we)":c==="CP"?"var(--cp)":c==="½CP"?"var(--hcp)":c==="RTT"?"var(--rtt)":c==="½RTT"?"var(--hrtt)":c==="Freeze"?"var(--frz)":c==="½Freeze"?"var(--hfrz)":""}"></div>`}h+="</div></div>"}
+    h+=`<div title="${d} ${MOIS[m-1]}${c?" : "+c:""}" style="background:${feries(year).has(k)?"var(--fer)":isOff(dt)?"var(--we)":c==="CP"?"var(--cp)":c==="½CP"?"var(--hcp)":c==="RTT"?"var(--rtt)":c==="½RTT"?"var(--hrtt)":c==="Freeze"?"var(--frz)":c==="½Freeze"?"var(--hfrz)":c==="SansSolde"?"var(--ss)":c==="½SansSolde"?"var(--hss)":""}"></div>`}h+="</div></div>"}
   $("propCal").innerHTML=h+'<p class="note">Vert = CP, bleu = RTT, violet = freeze, orange = férié, gris = week-end.</p>';
   $("undoApply").hidden=!(lastApply&&lastApply.y===year)}
 const FIELDS=[["cpMois","CP acquis par mois",0.01],["rttMois","RTT acquis par mois",0.01],["cible","Jours chez le client sur une année complète",1],["renouv","Mois de renouvellement des CP (6 = juin)",1],["tol","Découvert CP toléré avant alerte (jours)",0.5]];
