@@ -190,7 +190,10 @@ const CYCLE=["","CP","½CP","RTT","½RTT","Freeze","½Freeze"];
 const VAL={"CP":[1,0,0],"½CP":[.5,0,0],"RTT":[0,1,0],"½RTT":[0,.5,0],"Freeze":[0,0,1],"½Freeze":[0,0,.5]};
 const MOIS=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
 const YEARS=Array.from({length:Math.max(2050,new Date().getFullYear()+25)-2026+1},(_,i)=>2026+i);
-const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5};
+const DEF={cpMois:2.08,rttMois:0.75,cible:210,renouv:6,tol:5,debut:""};
+function mStart(y){const v=S.settings.debut;if(!v||!/^\d{4}-\d\d-\d\d$/.test(v))return null;const d=new Date(v+"T00:00:00");return d.getFullYear()===y?d:d.getFullYear()>y?"after":null}
+function inMission(d){const m=mStart(d.getFullYear());return m===null?true:m==="after"?false:d>=m}
+function cibleY(y){const c=Number(S.settings.cible),m=mStart(y);if(m===null)return c;if(m==="after")return 0;const w=daysOf(y).filter(d=>!isOff(d)),w2=w.filter(inMission);return Math.round(c*w2.length/w.length)}
 const BASE_END={"2026":1.56}; // solde CP fin 2026 : -2,6 fin octobre 2026 + 2 x 2,08
 const BASE_ANCH={"2026-10":-2.6}; // solde réel fin octobre 2026 (fiche de paie)
 let S={entries:{},settings:{...DEF},overrides:{...BASE_END},anchors:{...BASE_ANCH},events:[]};
@@ -214,11 +217,11 @@ function wdays(a,b){const r=[];for(let d=a;d<=b;d=add(d,1))if(!isOff(d))r.push(d
 
 // ---------- calcul des soldes ----------
 function sim(y,codeOf){const st=S.settings,start=startCP(y);let cpC=start,cpR=start,rtt=Number(S.settings.rttStart||0),rttC=rtt,rows=[];
-  for(let m=1;m<=12;m++){let ouv=0,cp=0,rt=0,fz=0;
-    for(let d=D(y,m,1);d.getMonth()===m-1;d=add(d,1)){if(isOff(d))continue;ouv++;const c=codeOf(key(d));if(c&&VAL[c]){cp+=VAL[c][0];rt+=VAL[c][1];fz+=VAL[c][2]}}
+  for(let m=1;m<=12;m++){let ouv=0,cp=0,rt=0,fz=0,cl=0;
+    for(let d=D(y,m,1);d.getMonth()===m-1;d=add(d,1)){if(isOff(d))continue;ouv++;const c=codeOf(key(d));const v=c&&VAL[c]?VAL[c]:[0,0,0];cp+=v[0];rt+=v[1];fz+=v[2];if(inMission(d))cl+=1-v[0]-v[1]-v[2]}
     const june=m===Number(st.renouv);const base=june?Math.min(0,cpR):cpR;
     cpC=june?st.cpMois:cpC+st.cpMois;let low=base-cp;cpR=base+st.cpMois-cp;const ak=y+"-"+String(m).padStart(2,"0"),an=S.anchors&&S.anchors[ak]!==undefined?Number(S.anchors[ak]):null;if(an!==null&&!isNaN(an)){cpR=an;low=Math.min(low,an)}rtt=rtt+st.rttMois-rt;rttC+=st.rttMois;
-    rows.push({m,ouv,cp,rt,fz,cpC,cpR,low,rtt,rttC,client:ouv-cp-rt-fz,anch:an!==null&&!isNaN(an)})}
+    rows.push({m,ouv,cp,rt,fz,cpC,cpR,low,rtt,rttC,client:cl,anch:an!==null&&!isNaN(an)})}
   const tot=k=>rows.reduce((s,r)=>s+r[k],0);
   return{rows,start,ouv:tot("ouv"),cp:tot("cp"),rt:tot("rt"),fz:tot("fz"),client:tot("client"),endCP:rows[11].cpR,endRTT:rows[11].rtt,low:Math.min(...rows.map(r=>r.low))}}
 const simCache={};
@@ -249,7 +252,7 @@ const nth=(y,m,wd,n)=>{let d=D(y,m,1);d=add(d,(wd-d.getDay()+7)%7);return add(d,
 const lastWd=(y,m,wd)=>{let d=D(y,m+1,0);return add(d,-((d.getDay()-wd+7)%7))};
 const monday=d=>add(d,-((d.getDay()+6)%7));
 const wk=(mon,n=1)=>[mon,add(mon,7*n-3)];
-function need(y){return daysOf(y).filter(d=>!isOff(d)).length-Number(S.settings.cible)}
+function need(y){return Math.max(0,daysOf(y).filter(d=>!isOff(d)&&inMission(d)).length-cibleY(y))}
 function genDays(y,s){const N=need(y);let blocksL;
   if(y===2027)blocksL=P2027[s].map(([a,b])=>[pd(a),pd(b)]);
   else{const E=easter(y),A=add(E,39),P=add(E,50),n1=D(y,11,1),n11=D(y,11,11);
@@ -259,8 +262,8 @@ function genDays(y,s){const N=need(y);let blocksL;
     const order=[["ap","a2","t11","fw","x"],["s3","x2","ab","pw","tw","fw"],["fw","ew","pw","j14","a2","tw","x"],["s4","x2","ab","pw","tw","fw"],null][s];
     blocksL=order?order.map(k=>B[k]):[...br,...["pw","j14","a1","tw","x"].map(k=>B[k])]}
   const days=[];const has=d=>days.some(x=>+x===+d);
-  for(const[a,b]of blocksL)for(const d of wdays(a,b))if(d.getFullYear()===y&&!has(d)&&days.length<N)days.push(d);
-  if(days.length<N){const fr=[1,3,4,6,9,10,2,5,7,8,11,12].map(m=>lastWd(y,m,5)).concat([1,3,4,6,9,10,2,5,7,8,11].map(m=>nth(y,m,5,2)));for(const d of fr){if(days.length>=N)break;if(!isOff(d)&&!has(d))days.push(d)}}
+  for(const[a,b]of blocksL)for(const d of wdays(a,b))if(d.getFullYear()===y&&inMission(d)&&!has(d)&&days.length<N)days.push(d);
+  if(days.length<N){const fr=[1,3,4,6,9,10,2,5,7,8,11,12].map(m=>lastWd(y,m,5)).concat([1,3,4,6,9,10,2,5,7,8,11].map(m=>nth(y,m,5,2)));for(const d of fr){if(days.length>=N)break;if(!isOff(d)&&inMission(d)&&!has(d))days.push(d)}}
   return days.sort((a,b)=>a-b)}
 function allocate(y,days){const st=S.settings,code={};let cp=startCP(y),rtt=0,tol=-2.6;
   for(let m=1;m<=12;m++){cp=m===Number(st.renouv)?Math.min(0,cp)+st.cpMois:cp+st.cpMois;rtt+=st.rttMois;const md=days.filter(d=>d.getMonth()===m-1);
@@ -268,7 +271,7 @@ function allocate(y,days){const st=S.settings,code={};let cp=startCP(y),rtt=0,to
     if(m===12)for(const d of md.slice().reverse()){if(rtt<1)break;const k=key(d);if(code[k]!=="RTT"){if(code[k]==="CP")cp++;code[k]="RTT";rtt--}}}
   return code}
 const propCache={};
-function proposal(y,s){const k=y+"-"+s+"-"+startCP(y)+"-"+S.settings.cible;if(!propCache[k])propCache[k]=allocate(y,genDays(y,s));return propCache[k]}
+function proposal(y,s){const k=y+"-"+s+"-"+startCP(y)+"-"+cibleY(y)+"-"+S.settings.debut;if(!propCache[k])propCache[k]=allocate(y,genDays(y,s));return propCache[k]}
 
 // ---------- destinations ----------
 const DEST=[["Canaries (Tenerife)","Doux et ensoleillé (20-22 °C), à 4 h de vol","tfs","Tenerife"],["Canaries (Grande Canarie)","Soleil d'hiver, eau autour de 19 °C","lpa","Las%20Palmas"],["Maroc (Marrakech)","22-25 °C, avant les grosses chaleurs","rak","Marrakech"],["Andalousie (Séville)","Printemps idéal, orangers en fleurs","svq","Seville"],["Portugal (Lisbonne)","Doux et lumineux, avant la foule","lis","Lisbonne"],["Grèce (Crète)","Mer déjà chaude, moins de monde qu'en août","her","Heraklion"],["Croatie (Split)","Plein été, îles et criques","spu","Split"],["Écosse (Édimbourg)","Fraîcheur quand le sud étouffe","edi","Edinburgh"],["Sicile (Palerme)","Mer encore chaude, prix plus bas","pmo","Palermo"],["Malte","25 °C, baignade encore possible","mla","Malta"],["Dubaï","28 °C, début de la haute saison","dxb","Dubai"],["Canaries (Tenerife)","Soleil pour les fêtes, 21 °C","tfs","Tenerife"]];
@@ -278,8 +281,8 @@ function links(b){const t=DEST[b.a.getMonth()];return`<a href="https://www.skysc
 
 // ---------- rendu ----------
 let tab="planning";
-function kpiHTML(r,y){const rest=r.client-Number(S.settings.cible);
-  return[[`${num(r.client,0)} / ${S.settings.cible}`,`Jours chez le client en ${y}`,""],[num(Math.max(0,rest),1),"Jours qu'il reste à poser",rest>0?"neg":"okc"],...(()=>{const rn=Number(S.settings.renouv),i=Math.min(11,Math.max(1,rn-1))-1,v=r.rows[i].cpR,m1=MOIS[i].toLowerCase(),m2=MOIS[Math.min(11,rn-1)].toLowerCase();
+function kpiHTML(r,y){const cy=cibleY(y),rest=r.client-cy,ms=mStart(y);
+  return[[`${num(r.client,0)} / ${cy}`,`Jours chez le client en ${y}`+(ms instanceof Date?` (mission depuis le ${ms.getDate()} ${MOIS[ms.getMonth()].toLowerCase()})`:ms==="after"?" (mission pas encore commencée)":""),""],[num(Math.max(0,rest),1),"Jours qu'il reste à poser",rest>0?"neg":"okc"],...(()=>{const rn=Number(S.settings.renouv),i=Math.min(11,Math.max(1,rn-1))-1,v=r.rows[i].cpR,m1=MOIS[i].toLowerCase(),m2=MOIS[Math.min(11,rn-1)].toLowerCase();
     return[[num(v),`CP restants fin ${m1} (janvier → ${m1})`,v<0?"neg":""],[num(r.endCP),`CP restants fin décembre (${m2} → décembre)`,r.endCP<0?"neg":""]]})(),[num(r.endRTT),"RTT restants fin décembre (janvier → décembre)",r.endRTT<0?"bad":""],[num(r.low),"CP au plus bas",r.low<-S.settings.tol?"bad":r.low<0?"neg":""]]
   .map(([v,l,c])=>`<div class="kpi"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}
 function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r,year);
@@ -307,7 +310,7 @@ function renderDem(){$("demTitle").textContent="Demandes "+year;$("dem").innerHT
 let style=0;
 function renderProps(){$("propTitle").textContent="Propositions "+year;
   $("style").innerHTML=STYLES.map((s,i)=>`<option value="${i}" ${i===style?"selected":""}>${i+1} – ${s[0]}</option>`).join("");
-  $("styleDesc").textContent=STYLES[style][1]+(year===2027?" Tes congés de mars (vol réservé) sont gardés.":"")+` ${need(year)} jours à poser pour ${S.settings.cible} jours chez le client.`;
+  $("styleDesc").textContent=STYLES[style][1]+(year===2027?" Tes congés de mars (vol réservé) sont gardés.":"")+` ${need(year)} jours à poser pour ${cibleY(year)} jours chez le client.`;
   const code=proposal(year,style),r=sim(year,k=>code[k]),bs=blocks(year,k=>code[k]);
   $("propKpis").innerHTML=kpiHTML(r,year);
   $("propTable").innerHTML=`<thead><tr><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Repos</th><th>Destination conseillée</th><th>Pourquoi</th><th>Prix en direct</th></tr></thead><tbody>`+bs.map(b=>{const t=DEST[b.a.getMonth()];
@@ -316,11 +319,12 @@ function renderProps(){$("propTitle").textContent="Propositions "+year;
     h+=`<div title="${d} ${MOIS[m-1]}${c?" : "+c:""}" style="background:${feries(year).has(k)?"var(--fer)":isOff(dt)?"var(--we)":c==="CP"?"var(--cp)":c==="½CP"?"var(--hcp)":c==="RTT"?"var(--rtt)":c==="½RTT"?"var(--hrtt)":c==="Freeze"?"var(--frz)":c==="½Freeze"?"var(--hfrz)":""}"></div>`}h+="</div></div>"}
   $("propCal").innerHTML=h+'<p class="note">Vert = CP, bleu = RTT, violet = freeze, orange = férié, gris = week-end.</p>';
   $("undoApply").hidden=!(lastApply&&lastApply.y===year)}
-const FIELDS=[["cpMois","CP acquis par mois",0.01],["rttMois","RTT acquis par mois",0.01],["cible","Jours chez le client par an",1],["renouv","Mois de renouvellement des CP (6 = juin)",1],["tol","Découvert CP toléré avant alerte (jours)",0.5]];
+const FIELDS=[["cpMois","CP acquis par mois",0.01],["rttMois","RTT acquis par mois",0.01],["cible","Jours chez le client sur une année complète",1],["renouv","Mois de renouvellement des CP (6 = juin)",1],["tol","Découvert CP toléré avant alerte (jours)",0.5]];
 function renderForm(){const p=year-1,ov=endOverride(p),tracked=p>=YEARS[0]&&!(p===2026&&ov!==null&&S.overrides[p]===BASE_END[p]&&false);
-  $("form").innerHTML=`<label>Solde CP fin ${p}<input type="number" step="0.01" data-o="${p}" value="${esc(num(startCP(year)).replace(",","."))}"></label>`+FIELDS.map(([k,l,s])=>`<label>${l}<input type="number" step="${s}" data-s="${k}" value="${esc(S.settings[k])}"></label>`).join("");
+  $("form").innerHTML=`<label>Début de mission chez le client<input type="date" id="debut" value="${esc(S.settings.debut||"")}"></label><label>Solde CP fin ${p}<input type="number" step="0.01" data-o="${p}" value="${esc(num(startCP(year)).replace(",","."))}"></label>`+FIELDS.map(([k,l,s])=>`<label>${l}<input type="number" step="${s}" data-s="${k}" value="${esc(S.settings[k])}"></label>`).join("");
   const auto=p>=YEARS[0]?autoEnd(p):null;
   $("ovNote").textContent=ov!==null?`Valeur saisie à la main (ta fiche de paie).`+(auto!==null&&p!==2026?` Le suivi des soldes ${p} donne ${num(auto)}.`:p===2026?" 2026 n'est pas suivi dans l'appli : valeur de départ = -2,6 fin octobre 2026 + 2 × 2,08.":""):`Repris automatiquement du suivi des soldes ${p} (CP restants au 31/12/${p}). Modifie-le seulement pour corriger avec ta fiche de paie.`;
+  {const ms=mStart(year),cy=cibleY(year);$("ovNote").textContent+=ms instanceof Date?` Objectif ${year} : ${cy} jours chez le client (${S.settings.cible} jours au prorata des jours ouvrés depuis le début de mission).`:ms==="after"?` Mission pas encore commencée en ${year} : objectif 0 jour.`:` Objectif ${year} : ${cy} jours chez le client.`}
   $("ovReset").hidden=ov===null||p===2026;
   const am=$("anMonth"),keep=am.value;am.innerHTML=MOIS.map((n,i)=>`<option value="${year}-${String(i+1).padStart(2,"0")}">${n} ${year}</option>`).join("");if(keep&&keep.startsWith(year+"-"))am.value=keep;
   const ks=Object.keys(S.anchors||{}).sort();$("anList").innerHTML=ks.length?ks.map(k=>{const[a,b]=k.split("-");return`<li>Fin ${MOIS[Number(b)-1].toLowerCase()} ${a} : <b>${num(S.anchors[k])}</b> CP <button data-andel="${k}">Supprimer</button></li>`}).join(""):"<li>Aucun solde saisi.</li>"}
@@ -419,7 +423,7 @@ $("apply").addEventListener("click",()=>{$("confirmTxt").textContent=`Remplacer 
 $("no").addEventListener("click",()=>$("confirm").classList.remove("on"));
 $("yes").addEventListener("click",()=>{const code=proposal(year,style),old={};for(const k of Object.keys(S.entries))if(k.startsWith(year+"-")){old[k]=S.entries[k];delete S.entries[k]}Object.assign(S.entries,code);lastApply={y:year,old};$("confirm").classList.remove("on");changed()});
 $("undoApply").addEventListener("click",()=>{if(!lastApply)return;for(const k of Object.keys(S.entries))if(k.startsWith(lastApply.y+"-"))delete S.entries[k];Object.assign(S.entries,lastApply.old);lastApply=null;changed()});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.s){const v=Number(t.value);if(!isNaN(v)&&t.value!==""){S.settings[t.dataset.s]=v;changed(false)}}else if(t.dataset.o){const p=t.dataset.o;if(t.value==="")delete S.overrides[p];else{const v=Number(t.value);if(isNaN(v))return;const cur=startCP(Number(p)+1);if(Math.abs(v-cur)<0.005)return;S.overrides[p]=v}changed(false)}});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="debut"){S.settings.debut=t.value||"";changed(false);return}if(t.dataset.s){const v=Number(t.value);if(!isNaN(v)&&t.value!==""){S.settings[t.dataset.s]=v;changed(false)}}else if(t.dataset.o){const p=t.dataset.o;if(t.value==="")delete S.overrides[p];else{const v=Number(t.value);if(isNaN(v))return;const cur=startCP(Number(p)+1);if(Math.abs(v-cur)<0.005)return;S.overrides[p]=v}changed(false)}});
 $("ovReset").addEventListener("click",()=>{delete S.overrides[year-1];changed(false)});
 $("anAdd").addEventListener("click",()=>{const v=$("anVal").value;if(v===""||isNaN(Number(v)))return;S.anchors={...(S.anchors||{}),[$("anMonth").value]:Math.round(Number(v)*100)/100};$("anVal").value="";changed(false)});
 document.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.andel;if(k){delete S.anchors[k];changed(false)}});
@@ -436,7 +440,7 @@ async function save(){cache();if(!docRef){setStatus(navigator.onLine?"Non connec
   catch(e){setStatus("Échec de la synchronisation : modifie un jour pour réessayer");again=false}
   saving=false;if(again){again=false;save()}}
 function load(d){if(!d)return;const e={};for(const[k,v]of Object.entries(d.entries||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&CODES.includes(v))e[k]=v;
-  const st={...DEF};for(const k in DEF){const v=Number((d.settings||{})[k]);if(!isNaN(v)&&(d.settings||{})[k]!==undefined)st[k]=v}
+  const st={...DEF};for(const k in DEF){if(k==="debut"){const v=(d.settings||{}).debut;st.debut=typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v)?v:"";continue}const v=Number((d.settings||{})[k]);if(!isNaN(v)&&(d.settings||{})[k]!==undefined)st[k]=v}
   const ov={...BASE_END};const os=d.settings||{};if(os.soldeOct2026!==undefined&&!d.endVersion){ov["2026"]=Math.round((Number(os.soldeOct2026)+2*st.cpMois-Number(os.cpNov26||0)-Number(os.cpDec26||0))*100)/100}
   if(d.endVersion)for(const[k,v]of Object.entries(d.overrides||{}))if(/^\d{4}$/.test(k)&&v!==null&&!isNaN(Number(v)))ov[k]=Number(v);
   if(d.endVersion&&d.overrides&&!("2026" in d.overrides))delete ov["2026"];
