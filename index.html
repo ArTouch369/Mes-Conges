@@ -56,6 +56,29 @@ button:focus-visible,select:focus-visible,input:focus-visible,.day:focus-visible
 @media(max-width:1100px){.months{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){.months{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.months{grid-template-columns:minmax(0,1fr)}}
+.ytw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.yt{border-collapse:collapse;width:100%;min-width:1040px;table-layout:fixed;font-size:12px}
+.yt th{background:light-dark(#1f3a5f,#1f3a5f);color:#fff;font:700 14px "Red Hat Display",sans-serif;padding:6px 0;border:1px solid var(--line)}
+.yt th.mo{width:96px;text-align:left;padding-left:8px}.yt th.no{width:30px}
+.yt td{border:1px solid var(--line);padding:0;text-align:center;height:20px}
+.yt td.mn{font:700 15px "Red Hat Display",sans-serif;text-align:left;padding:0 8px;vertical-align:middle}.yt td.mn small{display:block;font:400 11px Inter,sans-serif;color:var(--mute)}
+.yt td.nn{color:var(--mute);font-size:11px}
+.yt tr.wd td{font-size:10.5px;color:var(--mute);height:18px}.yt tr.wd td.we{background:light-dark(#9aa3ad,#3a414b);color:light-dark(#fff,#dde3ea);font-weight:700}
+.yt td.nx{background:light-dark(#3b3f45,#05070a)}
+.yt .day{aspect-ratio:auto;width:100%;height:34px;border-radius:0;font-size:12px;font-weight:700;box-shadow:none!important}
+.yt .day.work{background:transparent}.yt .day.today{box-shadow:inset 0 0 0 2px var(--brand)!important}
+.yt .day.fer{font-size:11px}.yt .day.off{font-weight:400}
+.ml{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mlh{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1f3a5f;color:#fff;padding:8px}
+.mlh b{font:700 18px "Red Hat Display",sans-serif;text-align:center;flex:1}.mlh b small{display:block;font:400 12px Inter,sans-serif;opacity:.85}
+.mlh button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);min-width:44px;min-height:44px;font-size:20px}
+.mlr{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.mlr .dn{width:64px;flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 10px;font-size:12px;color:var(--mute)}.mlr .dn b{font-size:17px;color:var(--ink)}
+.mlr .day{flex:1;aspect-ratio:auto;min-height:48px;border-radius:0;justify-content:center;align-items:flex-start;padding:0 14px;font-size:15px;font-weight:700;box-shadow:none!important}
+.mlr .day.work{background:transparent;font-weight:400;color:var(--mute)}.mlr .day.work[class*=" c-"]{font-weight:700;color:var(--ink)}.mlr .day.fer{font-weight:700}.mlr.we .dn{background:light-dark(#9aa3ad,#3a414b);color:#fff}.mlr.we .dn b{color:#fff}
+.mlr.we .day,.mlr.we{min-height:30px}.mlr.we .day{font-size:13px;font-weight:400}.mlr .day.today{box-shadow:inset 3px 0 0 var(--brand)!important}
+.mmini{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}.mmini button{min-height:40px;padding:0;font-size:13px}.mmini button.on{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.vsw{display:flex;gap:6px;margin:0 0 10px}.vsw button.on{background:#2F6B5E;color:#fff;border-color:#2F6B5E}
 .month{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
 .month h3{margin:0 0 6px;font:600 15px "Red Hat Display",sans-serif;display:flex;justify-content:space-between}
 .month h3 small{font:400 12px "Red Hat Text",sans-serif;color:var(--mute)}
@@ -295,6 +318,28 @@ function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r
   ({planning:renderPlanning,soldes:renderSoldes,demandes:renderDem,props:renderProps,imprevus:renderImp,reglages:renderForm})[tab]()}
 function renderPlanning(){const today=key(new Date()),fer=feries(year);
   $("brushes").innerHTML=[["1","CP","var(--cp)"],["2","½ CP","var(--hcp)"],["3","RTT","var(--rtt)"],["4","½ RTT","var(--hrtt)"],["5","Freeze","var(--frz)"],["6","½ Freeze","var(--hfrz)"],["7","Sans solde","var(--ss)"],["8","½ sans solde","var(--hss)"]].map(([n,l,col])=>`<span class="brush"><i style="background:${col}"></i>${n} clic${n>1?"s":""} : ${l}</span>`).join("")+`<button id="undo" ${undo.length?"":"disabled"}>Annuler</button>`;
+  const view=window.innerWidth<700?"cal":"table";
+  if(false){$("months").className="";
+    if(!(pMonth>=1&&pMonth<=12))pMonth=new Date().getFullYear()===year?new Date().getMonth()+1:1;const m=pMonth,n=new Date(year,m,0).getDate(),rr=simYear(year).rows[m-1],pos=rr.cp+rr.rt+rr.fz+(rr.ss||0);
+    const JL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+    let t=`<div class="mmini" role="group" aria-label="Choisir le mois">`+MOIS.map((x,i)=>`<button type="button" data-pm="${i+1}" class="${i+1===m?"on":""}" aria-pressed="${i+1===m}">${["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."][i]}</button>`).join("")+`</div>`;
+    t+=`<div class="ml"><div class="mlh"><button type="button" data-pm="${m===1?12:m-1}" aria-label="Mois précédent">‹</button><b>${MOIS[m-1]} ${year}<small>${pos?num(pos,1).replace(",0","")+" jour(s) posé(s)":"Aucun jour posé"}</small></b><button type="button" data-pm="${m===12?1:m+1}" aria-label="Mois suivant">›</button></div>`;
+    for(let i=1;i<=n;i++){const d=D(year,m,i),k=key(d),c=S.entries[k],f=fer.get(k),off=isOff(d),we=d.getDay()%6===0;
+      const cls=f?"fer":off?"off":"work"+(c?" c-"+c:"");const txt=f?"Férié · "+f:we?"Week-end":c?lbl(c):"Travaillé";
+      t+=`<div class="mlr${we?" we":""}"><div class="dn"><b>${i}</b>${JL[d.getDay()].slice(0,3)}.</div><button class="day ${cls}${k===today?" today":""}" data-k="${k}" ${off?'tabindex="-1" aria-disabled="true"':""} aria-label="${esc(JL[d.getDay()]+" "+fmt(d)+" : "+txt)}">${esc(txt)}</button></div>`}
+    $("months").innerHTML=t+"</div>";return}
+  if(view==="table"){$("months").className="ytw";const J=["Di","Lu","Ma","Me","Je","Ve","Sa"];
+    let t=`<table class="yt"><thead><tr><th class="mo">Mois</th><th class="no">N°</th>`+Array.from({length:31},(_,i)=>`<th>${i+1}</th>`).join("")+`</tr></thead><tbody>`;
+    for(let m=1;m<=12;m++){const n=new Date(year,m,0).getDate(),rr=simYear(year).rows[m-1],pos=rr.cp+rr.rt+rr.fz+(rr.ss||0);
+      let r1=`<tr class="wd"><td class="mn" rowspan="2">${MOIS[m-1]}<small>${pos?num(pos,1).replace(",0","")+" j posé(s)":""}</small></td><td class="nn"></td>`,r2=`<tr><td class="nn">${m}</td>`;
+      for(let i=1;i<=31;i++){if(i>n){r1+=`<td class="nx"></td>`;r2+=`<td class="nx"></td>`;continue}
+        const d=D(year,m,i),k=key(d),c=S.entries[k],f=fer.get(k),off=isOff(d),we=d.getDay()%6===0;
+        r1+=`<td class="${we?"we":""}">${J[d.getDay()]}</td>`;
+        const cls=f?"fer":off?"off":"work"+(c?" c-"+c:"");
+        r2+=`<td><button class="day ${cls}${k===today?" today":""}" data-k="${k}" ${off?'tabindex="-1" aria-disabled="true"':""} title="${esc(fmt(d)+" : "+(f||(c?lbl(c):we?"Week-end":"Jour travaillé")))}" aria-label="${esc(fmt(d)+" : "+(f||(c?lbl(c):we?"Week-end":"Jour travaillé")))}">${f?"Férié":we?"WE":c?esc(SHORT[c]||c):""}</button></td>`}
+      t+=r1+"</tr>"+r2+"</tr>"}
+    $("months").innerHTML=t+"</tbody></table>";return}
+  $("months").className="months";
   let h="";for(let m=1;m<=12;m++){const first=D(year,m,1),lead=(first.getDay()+6)%7;const rr=simYear(year).rows[m-1];
     h+=`<div class="month"><h3>${MOIS[m-1]}<small>${num(rr.cp+rr.rt+rr.fz,1).replace(",0","")} j posé(s)</small></h3><div class="grid7">`+["L","M","M","J","V","S","D"].map(x=>`<div class="dow">${x}</div>`).join("")+"<div></div>".repeat(lead);
     for(let d=first;d.getMonth()===m-1;d=add(d,1)){const k=key(d),c=S.entries[k],f=fer.get(k),off=isOff(d);
@@ -313,7 +358,7 @@ function demRows(bs,today){if(!bs.length)return`<tbody><tr><td class="l">Aucune 
     const st=b.lim?(today>b.lim?["Délai dépassé : envoyer au plus vite","bad"]:["À envoyer avant le "+fmt(b.lim),""]):["Freeze : prévenir les RH","neg"];
     return`<tr><td>${i+1}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.ss,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt+b.ss?" · contient du freeze":""}${b.ss?" · sans solde : non payé, accord de Kodemade nécessaire":""}</td></tr>`}).join("")+"</tbody>"}
 function renderDem(){$("demTitle").textContent="Demandes "+year;$("dem").innerHTML=demRows(blocks(year,k=>S.entries[k]),new Date())}
-let style=0;
+let style=0,pMonth=0;
 function renderProps(){$("propTitle").textContent="Propositions "+year;
   $("style").innerHTML=STYLES.map((s,i)=>`<option value="${i}" ${i===style?"selected":""}>${i+1} – ${s[0]}</option>`).join("");
   $("styleDesc").textContent=STYLES[style][1]+(year===2027?" Tes congés de mars (vol réservé) sont gardés.":"")+` ${need(year)} jours à poser pour ${cibleY(year)} jours chez le client.`;
@@ -427,6 +472,9 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("year").innerHTML=YEARS.map(y=>`<option ${y===year?"selected":""}>${y}</option>`).join("");
 $("year").addEventListener("change",e=>{year=Number(e.target.value);render()});
 $("brushes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.id!=="undo")return;const u=undo.pop();if(u){if(u.v)S.entries[u.k]=u.v;else delete S.entries[u.k];changed()}});
+document.addEventListener("click",e=>{const pm=e.target.closest&&e.target.closest("[data-pm]");if(pm){pMonth=Number(pm.dataset.pm);renderPlanning()}});
+let rzW=window.innerWidth;window.addEventListener("resize",()=>{if((rzW<700)!==(window.innerWidth<700)){rzW=window.innerWidth;renderPlanning()}});
+document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest("[data-view]");if(v){try{localStorage.setItem("mes-conges-vue",v.dataset.view)}catch(x){}renderPlanning()}});
 $("months").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.getAttribute("aria-disabled"))return;const k=b.dataset.k,prev=S.entries[k]||"";const nv=CYCLE[(CYCLE.indexOf(prev)+1)%CYCLE.length];undo.push({k,v:prev});if(undo.length>200)undo.shift();if(nv)S.entries[k]=nv;else delete S.entries[k];changed()});
 $("style").addEventListener("change",e=>{style=Number(e.target.value);renderProps()});
 $("apply").addEventListener("click",()=>{$("confirmTxt").textContent=`Remplacer tous tes jours posés en ${year} par la proposition ${style+1} ?`;$("confirm").classList.add("on")});
