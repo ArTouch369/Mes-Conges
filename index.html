@@ -102,6 +102,10 @@ tr.june td{background:light-dark(#fff8dc,#2b2614)}
 .note{font-size:13px;color:var(--mute);margin:8px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:#2F6B5E;color:#fff;border-color:#2F6B5E}.grey{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--we);color:var(--mute);box-sizing:border-box}
+@media(hover:hover){button:not([disabled]):not([aria-disabled="true"]){transition:transform .12s ease,box-shadow .12s ease,background-color .12s}
+button:not([disabled]):not([aria-disabled="true"]):hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(16,24,40,.14)}
+button:not([disabled]):not([aria-disabled="true"]):active{transform:translateY(0);box-shadow:none}}
+@media(prefers-reduced-motion:reduce){button:hover{transform:none!important}}
 .af{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
 .af h3{margin:0 0 10px}.af .afg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .af label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.af input,.af select{min-height:40px;box-sizing:border-box;width:100%}
@@ -109,6 +113,22 @@ tr.june td{background:light-dark(#fff8dc,#2b2614)}
 .af .afm{background:light-dark(#eef3f1,#1b2420);border-radius:10px;padding:8px 12px}.af .afm span{display:block;font-size:12px;color:var(--mute)}.af .afm b{font-size:17px}
 .af .afe{min-height:18px;font-size:13px;color:var(--bad,#b42318);margin:0 0 8px}.af .afb{display:flex;gap:8px;flex-wrap:wrap}
 .af .prim{background:#2F6B5E;color:#fff;border-color:#2F6B5E}.af .edit{font-size:13px;color:var(--brand);margin:0 0 8px}
+.dtw{position:relative;display:block}.dtw input{width:100%;padding-right:46px}.dtb{position:absolute;right:3px;top:50%;transform:translateY(-50%);min-height:34px;min-width:38px;padding:0;border:0;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;box-shadow:none!important}.dtb:hover{color:var(--brand)}
+.afcal{position:relative}.dtp{position:absolute;z-index:20;top:6px;left:0;width:300px;max-width:calc(100vw - 48px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.dth{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.dth button{min-width:40px;min-height:40px;padding:0;font-size:18px}
+.dtg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.dtg .dw{font-size:11px;color:var(--mute);text-align:center}
+.dtd{min-height:36px;padding:0;font-size:13px;border-radius:8px;border:1px solid var(--line);background:light-dark(#fff,#10141a)}
+.dtd.off{background:var(--we);color:var(--weink);border-color:transparent;cursor:default}.dtd.fer{background:var(--fer);color:var(--ferink);border-color:transparent;cursor:default}
+.dtd.sel{background:#1f3a5f!important;color:#fff!important;border-color:#1f3a5f}.dtd.inr{background:light-dark(#dbe7f5,#1d2c40)!important}
+.dtl{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--mute)}.dtl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.dtl i.sel{background:#1f3a5f}.dtl i.inr{background:#dbe7f5}.dtl i.fer{background:var(--fer)}.dtl i.c-CP{background:var(--cp)}
+.dtp .note{margin:6px 0 4px;font-size:12px}
+.cbs{display:flex;gap:6px;flex:1;justify-content:center}.cbx{position:relative;display:flex;align-items:center}.cbi{width:118px;min-height:40px;padding:0 30px 0 10px;font:700 15px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#10141a);color:var(--ink);cursor:pointer;box-sizing:border-box}
+.cbi{width:122px!important;flex:none}.cby .cbi{width:84px!important}.cbx .cbt{min-width:26px!important;width:26px;min-height:30px!important}.cbi:hover{border-color:var(--brand)}.cbi:focus{cursor:text}.cbt{position:absolute;right:2px;min-height:34px;min-width:26px;padding:0;border:0;background:transparent;color:var(--mute);font-size:12px;box-shadow:none!important}
+.cbl{position:absolute;top:44px;left:0;z-index:30;min-width:100%;max-height:220px;overflow:auto;margin:0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+.cbl li{padding:8px 10px;border-radius:7px;cursor:pointer;font-size:14px;white-space:nowrap}.cbl li small{color:var(--mute);margin-right:4px}.cbl li.cur{font-weight:700}.cbl li.act,.cbl li:hover{background:light-dark(#e7efe9,#1b2a22)}.cbl li.none{color:var(--mute);cursor:default}
+.dtd.tod{box-shadow:inset 0 0 0 2px #2F6B5E!important;font-weight:700}.dtl i.tod{background:transparent;box-shadow:inset 0 0 0 2px #2F6B5E}
+.dtf{margin:6px 0}.dtf button{min-height:34px;font-size:13px;padding:0 10px}
+.dtp{width:330px}
 .dact{display:flex;gap:6px;justify-content:flex-end}.dact button{min-height:34px;padding:0 10px;font-size:13px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -163,7 +183,6 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
   </div>
 
   <section id="v-planning">
-    <div class="af" id="afP"></div>
     <div class="brushes" id="brushes"></div>
     <p class="note">Clique sur un jour pour changer son type : 1 clic CP, 2 clics ½ CP, 3 clics RTT, 4 clics ½ RTT, 5 clics Freeze, 6 clics ½ Freeze, 7 clics sans solde, 8 clics ½ sans solde, 9 clics retour à vide (jour travaillé). Week-ends et jours fériés ne se posent pas.</p>
     <div class="legend"><span><i style="background:light-dark(#fff,#10141a)"></i>Jour travaillé</span><span><i style="background:var(--we)"></i>Week-end</span><span><i style="background:var(--fer)"></i>F = jour férié</span></div>
@@ -326,7 +345,7 @@ function kpiHTML(r,y){const cy=cibleY(y),rest=r.client-cy;
   .map(([v,l,c])=>`<div class="kpi"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}
 function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r,year);
   ({planning:renderPlanning,soldes:renderSoldes,demandes:renderDem,props:renderProps,imprevus:renderImp,reglages:renderForm})[tab]()}
-function renderPlanning(){afRender("afP");const today=key(new Date()),fer=feries(year);
+function renderPlanning(){const today=key(new Date()),fer=feries(year);
   $("brushes").innerHTML=[["1","CP","var(--cp)"],["2","½ CP","var(--hcp)"],["3","RTT","var(--rtt)"],["4","½ RTT","var(--hrtt)"],["5","Freeze","var(--frz)"],["6","½ Freeze","var(--hfrz)"],["7","Sans solde","var(--ss)"],["8","½ sans solde","var(--hss)"]].map(([n,l,col])=>`<span class="brush"><i style="background:${col}"></i>${n} clic${n>1?"s":""} : ${l}</span>`).join("")+`<button id="undo" ${undo.length?"":"disabled"}>Annuler</button>`;
   const view=window.innerWidth<700?"cal":"table";
   if(false){$("months").className="";
@@ -364,9 +383,9 @@ function renderSoldes(){const r=simYear(year);$("soldesTitle").textContent="Suiv
   const ov=endOverride(year-1);$("startNote").textContent=`Solde CP au 1er janvier ${year} = solde CP fin ${year-1} : ${num(r.start)} — `+(ov!==null?`valeur saisie dans Paramètres (fin ${year-1}).`:year-1>=YEARS[0]?`repris du suivi des soldes ${year-1}.`:"à renseigner dans Paramètres.");
   $("soldes").innerHTML=soldesRows(r)}
 function demRows(bs,today){if(!bs.length)return`<tbody><tr><td class="l">Aucune absence posée cette année.</td></tr></tbody>`;
-  return`<thead><tr><th>N°</th><th>Type</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Sans solde</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th><th>Actions</th></tr></thead><tbody>`+bs.map((b,i)=>{
+  return`<thead><tr><th>N°</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Sans solde</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th><th>Actions</th></tr></thead><tbody>`+bs.map((b,i)=>{
     const st=b.lim?(today>b.lim?["Délai dépassé : envoyer au plus vite","bad"]:["À envoyer avant le "+fmt(b.lim),""]):["Freeze : prévenir les RH","neg"];
-    return`<tr><td>${i+1}</td><td>${esc(blkType(b))}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.ss,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt+b.ss?" · contient du freeze":""}${b.ss?" · sans solde : non payé, accord de Kodemade nécessaire":""}</td><td><span class="dact"><button type="button" data-dedit="${iso(b.a)}|${iso(b.b)}" aria-label="Modifier la demande du ${fmt(b.a)}">Modifier</button><button type="button" data-ddel="${iso(b.a)}|${iso(b.b)}" aria-label="Supprimer la demande du ${fmt(b.a)}">Supprimer</button></span></td></tr>`}).join("")+"</tbody>"}
+    return`<tr><td>${i+1}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.ss,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt+b.ss?" · contient du freeze":""}${b.ss?" · sans solde : non payé, accord de Kodemade nécessaire":""}</td><td><span class="dact"><button type="button" data-dedit="${iso(b.a)}|${iso(b.b)}" aria-label="Modifier la demande du ${fmt(b.a)}">Modifier</button><button type="button" data-ddel="${iso(b.a)}|${iso(b.b)}" aria-label="Supprimer la demande du ${fmt(b.a)}">Supprimer</button></span></td></tr>`}).join("")+"</tbody>"}
 function renderDem(){afRender("afD");$("demTitle").textContent="Demandes "+year;$("dem").innerHTML=demRows(blocks(year,k=>S.entries[k]),new Date())}
 let style=0,pMonth=0;
 function renderProps(){$("propTitle").textContent="Propositions "+year;
@@ -510,30 +529,68 @@ function afPrev(){const P=afPlan();if(P.err)return P;const old=afOld(),y=P.b.get
   const r=sim(y,k=>k in P.m?P.m[k]:(old[k]?undefined:S.entries[k])).rows[mo];
   const conf=Object.keys(P.m).filter(k=>S.entries[k]&&!old[k]);
   P.sol=AF.ty==="CP"?["Solde CP fin "+MOIS[mo].toLowerCase(),num(r.cpR)]:AF.ty==="RTT"?["RTT restants fin "+MOIS[mo].toLowerCase(),num(r.rtt)]:["Soldes CP et RTT","inchangés"];P.conf=conf;return P}
-function afRender(id){const el=$(id);if(!el)return;const P=afPrev();
+const toFr=v=>v?v.split("-").reverse().join("/"):"";
+function frParse(v){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);if(!m)return null;const d=D(+m[3],+m[2],+m[1]);return d.getDate()===+m[1]&&d.getMonth()===+m[2]-1?iso(d):null}
+function afCal(){if(!AF.cal)return"";const vm=AF.vm||new Date(),y=vm.getFullYear(),m=vm.getMonth(),fer=feries(y),lead=(D(y,m+1,1).getDay()+6)%7;
+  let h=`<div class="dtp" role="dialog" aria-label="Choisir les dates"><div class="dth"><button type="button" data-afm="-1" aria-label="Mois précédent">‹</button><span class="cbs"><span class="cbx"><input type="text" class="cbi" data-cbi="m" value="${MOIS[m]}" role="combobox" aria-label="Mois" aria-expanded="false" aria-autocomplete="list" autocomplete="off"><button type="button" class="cbt" data-cbt="m" aria-label="Liste des mois" tabindex="-1">▾</button><ul class="cbl" role="listbox" hidden></ul></span><span class="cbx cby"><input type="text" class="cbi" data-cbi="y" value="${y}" inputmode="numeric" maxlength="4" role="combobox" aria-label="Année" aria-expanded="false" aria-autocomplete="list" autocomplete="off"><button type="button" class="cbt" data-cbt="y" aria-label="Liste des années" tabindex="-1">▾</button><ul class="cbl" role="listbox" hidden></ul></span></span><button type="button" data-afm="1" aria-label="Mois suivant">›</button></div><div class="dtg">`+["L","M","M","J","V","S","D"].map(x=>`<span class="dw">${x}</span>`).join("")+"<span></span>".repeat(lead);
+  for(let d=D(y,m+1,1);d.getMonth()===m;d=add(d,1)){const k=key(d),c=S.entries[k],off=isOff(d),is=iso(d);let cls=fer.has(k)?"fer":off?"off":c?"c-"+c:"";
+    if(is===iso(new Date()))cls+=" tod";if(is===AF.d1||is===AF.d2)cls+=" sel";else if(AF.d1&&AF.d2&&is>AF.d1&&is<AF.d2&&!off)cls+=" inr";
+    h+=`<button type="button" class="dtd ${cls}" data-afd="${is}" ${off?'aria-disabled="true" tabindex="-1"':""} aria-label="${fmt(d)}${is===iso(new Date())?" (aujourd'hui)":""}${fer.has(k)?" férié":c?" "+lbl(c):""}" ${is===iso(new Date())?'aria-current="date"':""}>${d.getDate()}</button>`}
+  return h+`</div><p class="note">${AF.pick===1?"Clique maintenant le dernier jour.":"Clique le premier jour, puis le dernier."}</p><div class="dtf"><button type="button" data-aftoday="1">Aujourd'hui : ${fmt(new Date())}</button></div><div class="dtl"><span><i class="tod"></i>Aujourd'hui</span><span><i class="sel"></i>Début et fin</span><span><i class="inr"></i>Période</span><span><i class="c-CP"></i>Déjà posé</span><span><i class="fer"></i>Férié</span></div></div>`}
+function afRender(id){const el=$(id);if(!el)return;
   el.innerHTML=`<h3>${AF.edit?"Modifier la demande":"Nouvelle demande d'absence"}</h3>${AF.edit?`<p class="edit">Demande du ${fmt(pd(AF.edit[0]))} au ${fmt(pd(AF.edit[1]))} : enregistre pour mettre le planning à jour.</p>`:""}
   <div class="afg"><label>Type d'absence<select data-af="ty">${[["CP","CP"],["RTT","RTT"],["Freeze","Freeze"],["SansSolde","Sans solde"]].map(([v,l])=>`<option value="${v}" ${AF.ty===v?"selected":""}>${l}</option>`).join("")}</select></label>
-  <label>Du<input type="date" data-af="d1" value="${esc(AF.d1)}"></label><label>Au<input type="date" data-af="d2" value="${esc(AF.d2)}"></label>
+  <label>Du<span class="dtw"><input type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" data-aft="d1" value="${toFr(AF.d1)}" autocomplete="off"><button type="button" class="dtb" data-afc="d1" aria-label="Ouvrir le calendrier" aria-expanded="${AF.cal==="d1"}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></label>
+  <label>Au<span class="dtw"><input type="text" inputmode="numeric" maxlength="10" placeholder="JJ/MM/AAAA" data-aft="d2" value="${toFr(AF.d2)}" autocomplete="off"><button type="button" class="dtb" data-afc="d2" aria-label="Ouvrir le calendrier" aria-expanded="${AF.cal==="d2"}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></label>
   <label>Durée<select data-af="du">${[["full","Journées entières"],["am","½ journée le premier jour"],["pm","½ journée le dernier jour"]].map(([v,l])=>`<option value="${v}" ${AF.du===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
-  <div class="afr" aria-live="polite"><div class="afm"><span>Durée</span><b>${P.err?"—":num(P.n,1).replace(",0","")+" jour"+(P.n>1?"s":"")+" ouvré"+(P.n>1?"s":"")}</b></div><div class="afm"><span>À demander avant le</span><b>${P.err?"—":P.lim?fmt(P.lim):"Dès que connu"}</b></div><div class="afm"><span>${P.err?"Solde après":P.sol[0]}</span><b>${P.err?"—":P.sol[1]}</b></div></div>
-  <p class="afe" role="status">${esc(AF.msg||(AF.d1&&P.err?P.err:P.conf&&P.conf.length?P.conf.length+" jour(s) déjà posé(s) sur cette période seront remplacés.":""))}</p>
-  <div class="afb"><button type="button" class="prim" data-afgo="1">${AF.edit?"Enregistrer la modification":"Ajouter au planning"}</button><button type="button" data-afclr="1">${AF.edit?"Annuler la modification":"Effacer"}</button></div>`}
-function afRefresh(){["afP","afD"].forEach(i=>{if($(i)&&!$(i).closest("[hidden]"))afRender(i)})}
-document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.af;if(!f)return;AF[f]=e.target.value;AF.msg="";if(f==="d1"&&(!AF.d2||AF.d2<AF.d1))AF.d2=AF.d1;afRefresh()});
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-afgo],[data-afclr],[data-dedit],[data-ddel]");if(!t)return;
-  if(t.dataset.afclr){Object.assign(AF,{d1:"",d2:"",du:"full",edit:null,msg:""});afRefresh();return}
-  if(t.dataset.afgo){const P=afPrev();if(P.err){AF.msg=P.err;afRefresh();return}
+  <div class="afcal">${afCal()}</div><div class="afr" aria-live="polite"></div><p class="afe" role="status"></p>
+  <div class="afb"><button type="button" class="prim" data-afgo="1">${AF.edit?"Enregistrer la modification":"Ajouter au planning"}</button><button type="button" data-afclr="1">${AF.edit?"Annuler la modification":"Effacer"}</button></div>`;afUpd()}
+function afUpd(){const el=$("afD");if(!el||!el.querySelector(".afr"))return;const P=afPrev();
+  el.querySelector(".afr").innerHTML=`<div class="afm"><span>Durée</span><b>${P.err?"—":num(P.n,1).replace(",0","")+" jour"+(P.n>1?"s":"")+" ouvré"+(P.n>1?"s":"")}</b></div><div class="afm"><span>À demander avant le</span><b>${P.err?"—":P.lim?fmt(P.lim):"Dès que connu"}</b></div><div class="afm"><span>${P.err?"Solde après":P.sol[0]}</span><b>${P.err?"—":P.sol[1]}</b></div>`;
+  el.querySelector(".afe").textContent=AF.msg||(AF.d1&&P.err?P.err:P.conf&&P.conf.length?P.conf.length+" jour(s) déjà posé(s) sur cette période seront remplacés.":"");
+  const ac=el.querySelector(".afcal");ac.innerHTML=afCal();const dp=ac.querySelector(".dtp"),w=AF.cal&&el.querySelector(`[data-aft=${AF.cal}]`);if(dp&&w){const r=w.getBoundingClientRect(),r0=ac.getBoundingClientRect();dp.style.left=Math.max(0,Math.min(r.left-r0.left,r0.width-dp.offsetWidth))+"px"}
+  for(const f of["d1","d2"]){const i=el.querySelector(`[data-aft=${f}]`);if(i&&document.activeElement!==i)i.value=toFr(AF[f]);const b=el.querySelector(`[data-afc=${f}]`);if(b)b.setAttribute("aria-expanded",AF.cal===f)}}
+function afRefresh(){if($("afD")&&!$("afD").closest("[hidden]"))afRender("afD")}
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.af;if(!f)return;AF[f]=e.target.value;AF.msg="";afUpd()});
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.aft;if(!f)return;const el=e.target;let v=el.value.replace(/\D/g,"").slice(0,8);if(v.length>4)v=v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);else if(v.length>2)v=v.slice(0,2)+"/"+v.slice(2);el.value=v;AF.msg="";
+  if(v.length===10){const d=frParse(v);if(!d){AF.msg="Date invalide : écris-la au format JJ/MM/AAAA.";afUpd();return}AF[f]=d;if(f==="d1"&&(!AF.d2||AF.d2<d))AF.d2=d;AF.vm=pd(d)}else if(!v){AF[f]=""}afUpd()});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-afgo],[data-afclr],[data-afc],[data-afm],[data-afd],[data-dedit],[data-ddel],[data-aftoday]");
+  if(!t){if(AF.cal&&!(e.target.closest&&e.target.closest(".dtp"))){AF.cal=null;afUpd()}return}
+  if(t.dataset.afc){const f=t.dataset.afc;AF.cal=AF.cal===f?null:f;AF.pick=f==="d2"&&AF.d1?1:0;AF.vm=AF[f]?pd(AF[f]):AF.d1?pd(AF.d1):new Date();afUpd();return}
+  if(t.dataset.aftoday){AF.vm=new Date();afUpd();return}
+  if(t.dataset.afm){const v=AF.vm||new Date();AF.vm=new Date(v.getFullYear(),v.getMonth()+Number(t.dataset.afm),1);afUpd();return}
+  if(t.dataset.afd){if(t.getAttribute("aria-disabled"))return;const d=t.dataset.afd;AF.msg="";
+    if(!AF.pick){AF.d1=d;AF.d2=d;AF.pick=1}else{if(d<AF.d1){AF.d2=AF.d1;AF.d1=d}else AF.d2=d;AF.pick=0;AF.cal=null}afUpd();return}
+  if(t.dataset.afclr){Object.assign(AF,{d1:"",d2:"",du:"full",edit:null,msg:"",cal:null,pick:0});afRefresh();return}
+  if(t.dataset.afgo){const P=afPrev();if(P.err){AF.msg=P.err;afUpd();return}
     if(P.conf.length&&!confirm(P.conf.length+" jour(s) déjà posé(s) sur cette période vont être remplacés. Continuer ?"))return;
-    const g=[],old=afOld();for(const k in old)if(!(k in P.m)){g.push({k,v:S.entries[k]});delete S.entries[k]}
-    for(const[k,v]of Object.entries(P.m)){g.push({k,v:S.entries[k]||""});S.entries[k]=v}
-    undo.push({g});const yy=P.a.getFullYear();Object.assign(AF,{d1:"",d2:"",du:"full",edit:null,msg:(old&&Object.keys(old).length?"Demande modifiée":"Demande ajoutée")+` : ${num(P.n,1).replace(",0","")} jour(s) du ${fmt(P.a)} au ${fmt(P.b)}.`});
+    const g=[],old=afOld(),wasEdit=!!AF.edit;for(const k in old)if(!(k in P.m)){g.push({k,v:S.entries[k]});delete S.entries[k]}for(const[k,v]of Object.entries(P.m)){g.push({k,v:S.entries[k]||""});S.entries[k]=v}
+    undo.push({g});const yy=P.a.getFullYear();Object.assign(AF,{d1:"",d2:"",du:"full",edit:null,cal:null,pick:0,msg:`${wasEdit?"Demande modifiée":"Demande ajoutée"} : ${num(P.n,1).replace(",0","")} jour(s) du ${fmt(P.a)} au ${fmt(P.b)}.`});
     if(yy!==year&&YEARS.includes(yy)){year=yy;$("year").value=String(yy)}changed();return}
   const[a,b]=(t.dataset.dedit||t.dataset.ddel).split("|");
   if(t.dataset.ddel){if(!confirm(`Supprimer la demande du ${fmt(pd(a))} au ${fmt(pd(b))} ? Les jours seront vidés dans le planning.`))return;const g=[];for(let d=pd(a);d<=pd(b);d=add(d,1)){const k=key(d);if(S.entries[k]){g.push({k,v:S.entries[k]});delete S.entries[k]}}undo.push({g});AF.msg="Demande supprimée. Le bouton Annuler du planning la remet.";changed();return}
-  const ds=wdays(pd(a),pd(b)).map(d=>S.entries[key(d)]).filter(Boolean),first=ds[0]||"CP",last=ds[ds.length-1]||first;
-  const base=c=>c.replace("½","");const cnt={};ds.forEach(c=>cnt[base(c)]=(cnt[base(c)]||0)+1);const ty=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]||"CP";
-  Object.assign(AF,{ty,d1:a,d2:b,du:first.startsWith("½")&&ds.length>1?"am":last.startsWith("½")?"pm":"full",edit:[a,b],msg:Object.keys(cnt).length>1?"Cette période mélange plusieurs types : enregistrer la mettra entièrement en "+(ty==="SansSolde"?"sans solde":ty)+".":""});
-  afRefresh();const f=$(tab==="demandes"?"afD":"afP");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})});
+  const ds=wdays(pd(a),pd(b)).map(d=>S.entries[key(d)]).filter(Boolean),first=ds[0]||"CP",last=ds[ds.length-1]||first,base=c=>c.replace("½",""),cnt={};ds.forEach(c=>cnt[base(c)]=(cnt[base(c)]||0)+1);const ty=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]||"CP";
+  Object.assign(AF,{ty,d1:a,d2:b,du:first.startsWith("½")&&ds.length>1?"am":last.startsWith("½")?"pm":"full",edit:[a,b],cal:null,pick:0,msg:Object.keys(cnt).length>1?"Cette période mélange plusieurs types : l'enregistrer la mettra entièrement en "+(ty==="SansSolde"?"sans solde":ty)+".":""});
+  afRefresh();$("afD").scrollIntoView({behavior:"smooth",block:"start"})});
+// ---------- listes mois / année du calendrier ----------
+const norm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+function cbOpts(kind,q){q=norm(q||"");if(kind==="m"){const all=MOIS.map((n,i)=>({v:i,l:n,h:String(i+1).padStart(2,"0")}));if(!q)return all;const n=Number(q);return all.filter(o=>norm(o.l).startsWith(q)||(!isNaN(n)&&q!==""&&(o.v+1===n||String(o.v+1).startsWith(q)))).concat(all.filter(o=>!norm(o.l).startsWith(q)&&norm(o.l).includes(q)&&isNaN(Number(q))))}
+  const all=YEARS.map(y=>({v:y,l:String(y)}));return q?all.filter(o=>o.l.startsWith(q)):all}
+function cbShow(inp,q,all){const kind=inp.dataset.cbi,ul=inp.parentNode.querySelector(".cbl"),cur=kind==="m"?(AF.vm||new Date()).getMonth():(AF.vm||new Date()).getFullYear();const os=cbOpts(kind,all?"":q);
+  ul.innerHTML=os.length?os.map((o,i)=>`<li role="option" id="cb-${kind}-${i}" data-cbv="${o.v}" class="${o.v===cur?"cur":""}" aria-selected="${o.v===cur}">${o.h?`<small>${o.h}</small> `:""}${o.l}</li>`).join(""):`<li class="none">Aucun résultat</li>`;
+  ul.hidden=false;inp.setAttribute("aria-expanded","true");const c=ul.querySelector(".cur")||ul.querySelector("li[data-cbv]");ul.querySelectorAll(".act").forEach(x=>x.classList.remove("act"));if(c&&!all){const f=ul.querySelector("li[data-cbv]");f&&f.classList.add("act")}else if(c){c.classList.add("act");c.scrollIntoView({block:"center"})}}
+function cbHide(inp){const ul=inp.parentNode.querySelector(".cbl");ul.hidden=true;inp.setAttribute("aria-expanded","false")}
+function cbPick(kind,v){const vm=AF.vm||new Date();AF.vm=kind==="m"?new Date(vm.getFullYear(),Number(v),1):new Date(Number(v),vm.getMonth(),1);afUpd();const i=document.querySelector(`[data-cbi=${kind==="m"?"y":"m"}]`)}
+document.addEventListener("focusin",e=>{const i=e.target.dataset&&e.target.dataset.cbi&&e.target;if(i){i.select();cbShow(i,"",true)}});
+document.addEventListener("input",e=>{const i=e.target.dataset&&e.target.dataset.cbi&&e.target;if(i){if(i.dataset.cbi==="y")i.value=i.value.replace(/\D/g,"").slice(0,4);cbShow(i,i.value,false)}});
+document.addEventListener("keydown",e=>{const i=e.target.dataset&&e.target.dataset.cbi&&e.target;if(!i)return;const ul=i.parentNode.querySelector(".cbl"),li=[...ul.querySelectorAll("li[data-cbv]")];let a=li.findIndex(x=>x.classList.contains("act"));
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(ul.hidden)cbShow(i,"",true);a=Math.max(0,Math.min(li.length-1,a+(e.key==="ArrowDown"?1:-1)));li.forEach(x=>x.classList.remove("act"));if(li[a]){li[a].classList.add("act");li[a].scrollIntoView({block:"nearest"});i.setAttribute("aria-activedescendant",li[a].id)}}
+  else if(e.key==="Enter"){e.preventDefault();const c=li[a>=0?a:0];if(c)cbPick(i.dataset.cbi,c.dataset.cbv)}
+  else if(e.key==="Escape"){e.stopPropagation();cbHide(i);i.value=i.dataset.cbi==="m"?MOIS[(AF.vm||new Date()).getMonth()]:(AF.vm||new Date()).getFullYear()}});
+document.addEventListener("mousedown",e=>{const o=e.target.closest&&e.target.closest(".cbl li[data-cbv]");if(o){e.preventDefault();cbPick(o.closest(".cbx").querySelector(".cbi").dataset.cbi,o.dataset.cbv)}
+  const t=e.target.closest&&e.target.closest("[data-cbt]");if(t){e.preventDefault();const i=t.parentNode.querySelector(".cbi");if(i.getAttribute("aria-expanded")==="true")cbHide(i);else{i.focus()}}});
+document.addEventListener("focusout",e=>{const i=e.target.dataset&&e.target.dataset.cbi&&e.target;if(!i)return;setTimeout(()=>{if(!i.isConnected||document.activeElement===i)return;const os=cbOpts(i.dataset.cbi,i.value);const vm=AF.vm||new Date(),cur=i.dataset.cbi==="m"?vm.getMonth():vm.getFullYear();
+  if(i.value&&os.length===1&&os[0].v!==cur)cbPick(i.dataset.cbi,os[0].v);else{cbHide(i);i.value=i.dataset.cbi==="m"?MOIS[vm.getMonth()]:vm.getFullYear()}},0)});
 function changed(rerender=true){dirty=true;rev++;for(const k in propCache)delete propCache[k];render();scheduleSave()}
 
 // ---------- sauvegarde (ce navigateur) ----------
