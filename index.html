@@ -593,7 +593,7 @@ render();setStatus("Connexion…");
 })();
 window.addEventListener("online",()=>{if(dirty)save()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&dirty){clearTimeout(timer);save()}});
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(reg=>{document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})})}).catch(()=>{}));if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;const go=()=>location.reload();if(dirty){save().finally(go)}else go()})};
 $("exp").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({...S,endVersion:1},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mes-conges-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
 $("imp").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d.entries!=="object")throw 0;load({...d,endVersion:1});resetSim();for(const k in propCache)delete propCache[k];dirty=true;rev++;render();save().then(()=>{if(!dirty)setStatus("Sauvegarde importée et synchronisée ✓")})}catch(err){setStatus("Fichier non reconnu")}e.target.value=""});
 }
