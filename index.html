@@ -102,6 +102,14 @@ tr.june td{background:light-dark(#fff8dc,#2b2614)}
 .note{font-size:13px;color:var(--mute);margin:8px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 .seg{display:flex;gap:6px}.seg button{flex:1}.seg button.on{background:#2F6B5E;color:#fff;border-color:#2F6B5E}.grey{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--we);color:var(--mute);box-sizing:border-box}
+.af{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.af h3{margin:0 0 10px}.af .afg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.af label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.af input,.af select{min-height:40px;box-sizing:border-box;width:100%}
+.af .afr{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.af .afm{background:light-dark(#eef3f1,#1b2420);border-radius:10px;padding:8px 12px}.af .afm span{display:block;font-size:12px;color:var(--mute)}.af .afm b{font-size:17px}
+.af .afe{min-height:18px;font-size:13px;color:var(--bad,#b42318);margin:0 0 8px}.af .afb{display:flex;gap:8px;flex-wrap:wrap}
+.af .prim{background:#2F6B5E;color:#fff;border-color:#2F6B5E}.af .edit{font-size:13px;color:var(--brand);margin:0 0 8px}
+.dact{display:flex;gap:6px;justify-content:flex-end}.dact button{min-height:34px;padding:0 10px;font-size:13px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -155,6 +163,7 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
   </div>
 
   <section id="v-planning">
+    <div class="af" id="afP"></div>
     <div class="brushes" id="brushes"></div>
     <p class="note">Clique sur un jour pour changer son type : 1 clic CP, 2 clics ½ CP, 3 clics RTT, 4 clics ½ RTT, 5 clics Freeze, 6 clics ½ Freeze, 7 clics sans solde, 8 clics ½ sans solde, 9 clics retour à vide (jour travaillé). Week-ends et jours fériés ne se posent pas.</p>
     <div class="legend"><span><i style="background:light-dark(#fff,#10141a)"></i>Jour travaillé</span><span><i style="background:var(--we)"></i>Week-end</span><span><i style="background:var(--fer)"></i>F = jour férié</span></div>
@@ -171,6 +180,7 @@ textarea{width:100%;min-height:150px;font:14px/1.5 "Red Hat Text",sans-serif;col
   <section id="v-demandes" hidden>
     <h2 id="demTitle">Demandes</h2>
     <p class="note">Règle RH : 15 jours avant pour 5 jours ouvrés maximum, 1 mois avant au-delà. Freeze : prévenir les RH dès que tu le sais. Pour chaque demande : accord écrit du client, mail à myrh@kodemade.com (ingénieur d'affaires en copie), saisie dans VSA, puis confirmation des RH par mail.</p>
+    <div class="af" id="afD"></div>
     <div class="scroll"><table class="stack" id="dem"></table></div>
   </section>
 
@@ -316,7 +326,7 @@ function kpiHTML(r,y){const cy=cibleY(y),rest=r.client-cy;
   .map(([v,l,c])=>`<div class="kpi"><b class="${c}">${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}
 function render(){resetSim();const r=simYear(year);$("kpis").innerHTML=kpiHTML(r,year);
   ({planning:renderPlanning,soldes:renderSoldes,demandes:renderDem,props:renderProps,imprevus:renderImp,reglages:renderForm})[tab]()}
-function renderPlanning(){const today=key(new Date()),fer=feries(year);
+function renderPlanning(){afRender("afP");const today=key(new Date()),fer=feries(year);
   $("brushes").innerHTML=[["1","CP","var(--cp)"],["2","½ CP","var(--hcp)"],["3","RTT","var(--rtt)"],["4","½ RTT","var(--hrtt)"],["5","Freeze","var(--frz)"],["6","½ Freeze","var(--hfrz)"],["7","Sans solde","var(--ss)"],["8","½ sans solde","var(--hss)"]].map(([n,l,col])=>`<span class="brush"><i style="background:${col}"></i>${n} clic${n>1?"s":""} : ${l}</span>`).join("")+`<button id="undo" ${undo.length?"":"disabled"}>Annuler</button>`;
   const view=window.innerWidth<700?"cal":"table";
   if(false){$("months").className="";
@@ -354,10 +364,10 @@ function renderSoldes(){const r=simYear(year);$("soldesTitle").textContent="Suiv
   const ov=endOverride(year-1);$("startNote").textContent=`Solde CP au 1er janvier ${year} = solde CP fin ${year-1} : ${num(r.start)} — `+(ov!==null?`valeur saisie dans Paramètres (fin ${year-1}).`:year-1>=YEARS[0]?`repris du suivi des soldes ${year-1}.`:"à renseigner dans Paramètres.");
   $("soldes").innerHTML=soldesRows(r)}
 function demRows(bs,today){if(!bs.length)return`<tbody><tr><td class="l">Aucune absence posée cette année.</td></tr></tbody>`;
-  return`<thead><tr><th>N°</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Sans solde</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th></tr></thead><tbody>`+bs.map((b,i)=>{
+  return`<thead><tr><th>N°</th><th>Type</th><th>Du</th><th>Au</th><th>CP</th><th>RTT</th><th>Freeze</th><th>Sans solde</th><th>Jours ouvrés</th><th>Délai</th><th>À envoyer avant le</th><th>Statut</th><th>Actions</th></tr></thead><tbody>`+bs.map((b,i)=>{
     const st=b.lim?(today>b.lim?["Délai dépassé : envoyer au plus vite","bad"]:["À envoyer avant le "+fmt(b.lim),""]):["Freeze : prévenir les RH","neg"];
-    return`<tr><td>${i+1}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.ss,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt+b.ss?" · contient du freeze":""}${b.ss?" · sans solde : non payé, accord de Kodemade nécessaire":""}</td></tr>`}).join("")+"</tbody>"}
-function renderDem(){$("demTitle").textContent="Demandes "+year;$("dem").innerHTML=demRows(blocks(year,k=>S.entries[k]),new Date())}
+    return`<tr><td>${i+1}</td><td>${esc(blkType(b))}</td><td>${fmt(b.a)}</td><td>${fmt(b.b)}</td><td>${num(b.cp,1).replace(",0","")}</td><td>${num(b.rt,1).replace(",0","")}</td><td>${num(b.fz,1).replace(",0","")}</td><td>${num(b.ss,1).replace(",0","")}</td><td>${num(b.n,1).replace(",0","")}</td><td>${b.delai}</td><td>${b.lim?fmt(b.lim):"—"}</td><td class="l ${st[1]}">${st[0]}${b.fz&&b.cp+b.rt+b.ss?" · contient du freeze":""}${b.ss?" · sans solde : non payé, accord de Kodemade nécessaire":""}</td><td><span class="dact"><button type="button" data-dedit="${iso(b.a)}|${iso(b.b)}" aria-label="Modifier la demande du ${fmt(b.a)}">Modifier</button><button type="button" data-ddel="${iso(b.a)}|${iso(b.b)}" aria-label="Supprimer la demande du ${fmt(b.a)}">Supprimer</button></span></td></tr>`}).join("")+"</tbody>"}
+function renderDem(){afRender("afD");$("demTitle").textContent="Demandes "+year;$("dem").innerHTML=demRows(blocks(year,k=>S.entries[k]),new Date())}
 let style=0,pMonth=0;
 function renderProps(){$("propTitle").textContent="Propositions "+year;
   $("style").innerHTML=STYLES.map((s,i)=>`<option value="${i}" ${i===style?"selected":""}>${i+1} – ${s[0]}</option>`).join("");
@@ -471,7 +481,7 @@ $("evForm").addEventListener("submit",e=>{e.preventDefault();const d=$("evDate")
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;for(const x of $("tabs").children)x.setAttribute("aria-selected",x===b);for(const s of document.querySelectorAll("section"))s.hidden=s.id!=="v-"+tab;render()});
 $("year").innerHTML=YEARS.map(y=>`<option ${y===year?"selected":""}>${y}</option>`).join("");
 $("year").addEventListener("change",e=>{year=Number(e.target.value);render()});
-$("brushes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.id!=="undo")return;const u=undo.pop();if(u){if(u.v)S.entries[u.k]=u.v;else delete S.entries[u.k];changed()}});
+$("brushes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.id!=="undo")return;const u=undo.pop();if(u){for(const x of(u.g||[u])){if(x.v)S.entries[x.k]=x.v;else delete S.entries[x.k]}changed()}});
 document.addEventListener("click",e=>{const pm=e.target.closest&&e.target.closest("[data-pm]");if(pm){pMonth=Number(pm.dataset.pm);renderPlanning()}});
 let rzW=window.innerWidth;window.addEventListener("resize",()=>{if((rzW<700)!==(window.innerWidth<700)){rzW=window.innerWidth;renderPlanning()}});
 document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest("[data-view]");if(v){try{localStorage.setItem("mes-conges-vue",v.dataset.view)}catch(x){}renderPlanning()}});
@@ -486,6 +496,44 @@ $("ovReset").addEventListener("click",()=>{delete S.overrides[year-1];changed(fa
 $("anAdd").addEventListener("click",()=>{const v=$("anVal").value;if(v===""||isNaN(Number(v)))return;S.anchors={...(S.anchors||{}),[$("anMonth").value]:Math.round(Number(v)*100)/100};$("anVal").value="";changed(false)});
 document.addEventListener("click",e=>{const en=e.target.dataset&&e.target.dataset.enc;if(en!==undefined){S.settings.enCours=en==="1";changed(false);return}})
 document.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.andel;if(k){delete S.anchors[k];changed(false)}});
+// ---------- formulaire de demande d'absence ----------
+const AFT={"CP":["CP","½CP"],"RTT":["RTT","½RTT"],"Freeze":["Freeze","½Freeze"],"SansSolde":["SansSolde","½SansSolde"]};
+const AF={ty:"CP",d1:"",d2:"",du:"full",edit:null,msg:""};
+function blkType(b){const t=[];if(b.cp)t.push("CP");if(b.rt)t.push("RTT");if(b.fz)t.push("Freeze");if(b.ss)t.push("Sans solde");return t.join(" + ")}
+function afPlan(){const a=AF.d1&&pd(AF.d1),b=AF.d2?pd(AF.d2):a;if(!a)return{err:"Choisis la date de début."};if(b<a)return{err:"La date de fin doit être après la date de début."};
+  const days=wdays(a,b);if(!days.length)return{err:"Aucun jour ouvré sur cette période (week-end ou jour férié)."};if(days.length>130)return{err:"Période trop longue."};
+  const [F,H]=AFT[AF.ty],m={};days.forEach((d,i)=>{const half=(AF.du==="am"&&i===0)||(AF.du==="pm"&&i===days.length-1)||(AF.du==="one"&&days.length===1);m[key(d)]=half?H:F});
+  const n=days.length-(AF.du==="full"?0:0.5);let lim=null,delai="Dès que connu";if(AF.ty!=="Freeze"){lim=n>5?(()=>{const x=new Date(a);x.setMonth(x.getMonth()-1);return x})():add(a,-15);delai=n>5?"1 mois avant":"15 jours avant"}
+  return{a,b,days,m,n,lim,delai}}
+function afOld(){if(!AF.edit)return{};const o={};for(let d=pd(AF.edit[0]);d<=pd(AF.edit[1]);d=add(d,1)){const k=key(d);if(S.entries[k])o[k]=1}return o}
+function afPrev(){const P=afPlan();if(P.err)return P;const old=afOld(),y=P.b.getFullYear(),mo=P.b.getMonth();
+  const r=sim(y,k=>k in P.m?P.m[k]:(old[k]?undefined:S.entries[k])).rows[mo];
+  const conf=Object.keys(P.m).filter(k=>S.entries[k]&&!old[k]);
+  P.sol=AF.ty==="CP"?["Solde CP fin "+MOIS[mo].toLowerCase(),num(r.cpR)]:AF.ty==="RTT"?["RTT restants fin "+MOIS[mo].toLowerCase(),num(r.rtt)]:["Soldes CP et RTT","inchangés"];P.conf=conf;return P}
+function afRender(id){const el=$(id);if(!el)return;const P=afPrev();
+  el.innerHTML=`<h3>${AF.edit?"Modifier la demande":"Nouvelle demande d'absence"}</h3>${AF.edit?`<p class="edit">Demande du ${fmt(pd(AF.edit[0]))} au ${fmt(pd(AF.edit[1]))} : enregistre pour mettre le planning à jour.</p>`:""}
+  <div class="afg"><label>Type d'absence<select data-af="ty">${[["CP","CP"],["RTT","RTT"],["Freeze","Freeze"],["SansSolde","Sans solde"]].map(([v,l])=>`<option value="${v}" ${AF.ty===v?"selected":""}>${l}</option>`).join("")}</select></label>
+  <label>Du<input type="date" data-af="d1" value="${esc(AF.d1)}"></label><label>Au<input type="date" data-af="d2" value="${esc(AF.d2)}"></label>
+  <label>Durée<select data-af="du">${[["full","Journées entières"],["am","½ journée le premier jour"],["pm","½ journée le dernier jour"]].map(([v,l])=>`<option value="${v}" ${AF.du===v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  <div class="afr" aria-live="polite"><div class="afm"><span>Durée</span><b>${P.err?"—":num(P.n,1).replace(",0","")+" jour"+(P.n>1?"s":"")+" ouvré"+(P.n>1?"s":"")}</b></div><div class="afm"><span>À demander avant le</span><b>${P.err?"—":P.lim?fmt(P.lim):"Dès que connu"}</b></div><div class="afm"><span>${P.err?"Solde après":P.sol[0]}</span><b>${P.err?"—":P.sol[1]}</b></div></div>
+  <p class="afe" role="status">${esc(AF.msg||(AF.d1&&P.err?P.err:P.conf&&P.conf.length?P.conf.length+" jour(s) déjà posé(s) sur cette période seront remplacés.":""))}</p>
+  <div class="afb"><button type="button" class="prim" data-afgo="1">${AF.edit?"Enregistrer la modification":"Ajouter au planning"}</button><button type="button" data-afclr="1">${AF.edit?"Annuler la modification":"Effacer"}</button></div>`}
+function afRefresh(){["afP","afD"].forEach(i=>{if($(i)&&!$(i).closest("[hidden]"))afRender(i)})}
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.af;if(!f)return;AF[f]=e.target.value;AF.msg="";if(f==="d1"&&(!AF.d2||AF.d2<AF.d1))AF.d2=AF.d1;afRefresh()});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-afgo],[data-afclr],[data-dedit],[data-ddel]");if(!t)return;
+  if(t.dataset.afclr){Object.assign(AF,{d1:"",d2:"",du:"full",edit:null,msg:""});afRefresh();return}
+  if(t.dataset.afgo){const P=afPrev();if(P.err){AF.msg=P.err;afRefresh();return}
+    if(P.conf.length&&!confirm(P.conf.length+" jour(s) déjà posé(s) sur cette période vont être remplacés. Continuer ?"))return;
+    const g=[],old=afOld();for(const k in old)if(!(k in P.m)){g.push({k,v:S.entries[k]});delete S.entries[k]}
+    for(const[k,v]of Object.entries(P.m)){g.push({k,v:S.entries[k]||""});S.entries[k]=v}
+    undo.push({g});const yy=P.a.getFullYear();Object.assign(AF,{d1:"",d2:"",du:"full",edit:null,msg:(old&&Object.keys(old).length?"Demande modifiée":"Demande ajoutée")+` : ${num(P.n,1).replace(",0","")} jour(s) du ${fmt(P.a)} au ${fmt(P.b)}.`});
+    if(yy!==year&&YEARS.includes(yy)){year=yy;$("year").value=String(yy)}changed();return}
+  const[a,b]=(t.dataset.dedit||t.dataset.ddel).split("|");
+  if(t.dataset.ddel){if(!confirm(`Supprimer la demande du ${fmt(pd(a))} au ${fmt(pd(b))} ? Les jours seront vidés dans le planning.`))return;const g=[];for(let d=pd(a);d<=pd(b);d=add(d,1)){const k=key(d);if(S.entries[k]){g.push({k,v:S.entries[k]});delete S.entries[k]}}undo.push({g});AF.msg="Demande supprimée. Le bouton Annuler du planning la remet.";changed();return}
+  const ds=wdays(pd(a),pd(b)).map(d=>S.entries[key(d)]).filter(Boolean),first=ds[0]||"CP",last=ds[ds.length-1]||first;
+  const base=c=>c.replace("½","");const cnt={};ds.forEach(c=>cnt[base(c)]=(cnt[base(c)]||0)+1);const ty=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x])[0]||"CP";
+  Object.assign(AF,{ty,d1:a,d2:b,du:first.startsWith("½")&&ds.length>1?"am":last.startsWith("½")?"pm":"full",edit:[a,b],msg:Object.keys(cnt).length>1?"Cette période mélange plusieurs types : enregistrer la mettra entièrement en "+(ty==="SansSolde"?"sans solde":ty)+".":""});
+  afRefresh();const f=$(tab==="demandes"?"afD":"afP");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})});
 function changed(rerender=true){dirty=true;rev++;for(const k in propCache)delete propCache[k];render();scheduleSave()}
 
 // ---------- sauvegarde (ce navigateur) ----------
